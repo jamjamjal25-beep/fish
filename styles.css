@@ -543,21 +543,26 @@ input {
 
 /* 고양이 애니메이션 */
 .cat-body-group {
-  transform-origin: 100px 158px;
+  transform-box: fill-box;
+  transform-origin: center bottom;
   animation: catBreathe 3.2s ease-in-out infinite;
 }
 
 .cat-tail {
-  transform-origin: 136px 136px;
+  transform-box: fill-box;
+  transform-origin: left bottom;
   animation: tailWag 2.8s ease-in-out infinite;
 }
 
 .cat-eyes-open {
-  transform-origin: 100px 84px;
+  transform-box: fill-box;
+  transform-origin: center center;
   animation: eyeBlink 4.6s ease-in-out infinite;
 }
 
 .cat-crown {
+  transform-box: fill-box;
+  transform-origin: center center;
   animation: crownFloat 2.4s ease-in-out infinite;
 }
 
@@ -966,6 +971,128 @@ dialog h1 {
   [popover]:not(.\:popover-open) {
     display: none;
   }
+}
+
+/* 직접 놀아주기 인터랙션 UI */
+.room-stage.interactive-active {
+  touch-action: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(229, 122, 68, 0.22), var(--shadow-md);
+}
+
+.interaction-banner {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(60, 47, 37, 0.9);
+  color: #fffaf2;
+  padding: 5px 10px 5px 13px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  max-width: calc(100% - 20px);
+  box-shadow: var(--shadow-sm);
+}
+
+.interaction-banner[hidden] {
+  display: none;
+}
+
+.interaction-done {
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+/* 드래그 가능한 츄르 스틱 */
+.churu-stick {
+  position: absolute;
+  left: 26px;
+  bottom: 66px;
+  z-index: 9;
+  width: 78px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-family: var(--font-display);
+  background: #ffcf6e;
+  color: #3c2f25;
+  border: 3px solid #121010;
+  border-radius: 999px;
+  box-shadow: 0 4px 10px rgba(60, 47, 37, 0.24);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transform: translate(-50%, -50%) rotate(-12deg);
+}
+
+.churu-stick[hidden] {
+  display: none;
+}
+
+.churu-stick:active {
+  cursor: grabbing;
+  transform: translate(-50%, -50%) rotate(-6deg) scale(1.06);
+}
+
+.churu-stick::after {
+  content: '';
+  position: absolute;
+  right: -10px;
+  width: 12px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e9896c;
+  border: 2.5px solid #121010;
+}
+
+/* 직접 만져서 미는 물컵 */
+.cup-hit {
+  position: absolute;
+  right: 18px;
+  top: 96px;
+  width: 82px;
+  height: 54px;
+  border: none;
+  background: transparent;
+  z-index: 7;
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+.cup-hit[hidden] {
+  display: none;
+}
+
+.cup.ready-nudge {
+  box-shadow: 0 0 0 3px rgba(229, 122, 68, 0.45);
+}
+
+.cup.nudge-1 {
+  transform: translateX(-8px) rotate(-6deg);
+}
+
+.cup.nudge-2 {
+  transform: translateX(-16px) rotate(-14deg);
+}
+
+.laser-dot.live {
+  opacity: 1;
+  transition: none;
 }
 
 /* 모션 최소화 */
