@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f2e8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>쿠키 키우기 3D</title>
+  <meta name="description" content="살구색 몸에 등 갈색 줄무늬 3개가 매력인 3D 쿠키를 돌려보고 놀아주는 게임.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=3d1">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">🍪</span>
+        <span class="brand-name">쿠키 키우기 <span class="badge-3d">3D</span></span>
+      </div>
+      <div class="top-actions">
+        <a href="../" class="pill-btn" style="text-decoration:none;">2D</a>
+        <button id="sound-toggle" class="icon-btn" type="button" aria-label="효과음 켜기/끄기" aria-pressed="true">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+        </button>
+        <button id="reset-cam-btn" class="pill-btn" type="button">시점 리셋</button>
+      </div>
+    </header>
+
+    <!-- 장소 탭 -->
+    <nav class="place-tabs" id="place-tabs" aria-label="장소 선택">
+      <button type="button" class="place-tab" data-place="living" aria-pressed="true">🛋️ 거실</button>
+      <button type="button" class="place-tab" data-place="kitchen" aria-pressed="false">🍳 주방</button>
+      <button type="button" class="place-tab" data-place="outside" aria-pressed="false">🌳 밖</button>
+    </nav>
+
+    <!-- 3D 캔버스 무대 -->
+    <section class="stage-3d" id="stage-3d" aria-label="3D 쿠키의 공간">
+      <canvas id="cookie-canvas"></canvas>
+      <div id="speech-bubble" class="speech-bubble" aria-live="polite">
+        드래그해서 나를 360도 돌려봐라옹!
+      </div>
+      <div id="drag-hint" class="drag-hint" aria-hidden="true">👆 드래그: 회전 · 핀치: 확대</div>
+    </section>
+
+    <!-- 장소별 특별 액션 -->
+    <div class="place-actions" id="place-actions" aria-label="장소 활동"></div>
+
+    <!-- 자세 바꾸기 -->
+    <section class="chip-bar" aria-label="쿠키 자세 바꾸기">
+      <span class="bar-label">자세</span>
+      <div class="chip-scroll" id="pose-buttons">
+        <button type="button" class="chip" data-pose="sit" aria-pressed="true">앉기</button>
+        <button type="button" class="chip" data-pose="loaf" aria-pressed="false">식빵</button>
+        <button type="button" class="chip" data-pose="stretch" aria-pressed="false">기지개</button>
+        <button type="button" class="chip" data-pose="belly" aria-pressed="false">배까기</button>
+        <button type="button" class="chip" data-pose="jump" aria-pressed="false">폴짝</button>
+        <button type="button" class="chip" data-pose="swat" aria-pressed="false">앞발</button>
+        <button type="button" class="chip" data-pose="back" aria-pressed="false">등돌림</button>
+      </div>
+    </section>
+
+    <!-- 꾸미기 (악세서리) -->
+    <section class="chip-bar" aria-label="쿠키 꾸미기">
+      <span class="bar-label">꾸미기</span>
+      <div class="chip-scroll" id="acc-buttons"></div>
+    </section>
+
+    <!-- 기술 (레벨업 해금) -->
+    <section class="chip-bar" aria-label="쿠키 기술">
+      <span class="bar-label">기술</span>
+      <div class="chip-scroll" id="skill-buttons"></div>
+    </section>
+
+    <!-- 능력치 & 성장 -->
+    <section class="stats-panel" aria-label="쿠키 상태">
+      <div class="stat-head-row">
+        <span class="lv-pill" id="level-badge">Lv.1</span>
+        <span id="stage-label" class="stage-label">아기 쿠키</span>
+        <span class="cup-counter">깨뜨린 물건 <strong id="cup-count">0</strong></span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-head"><span>배부름</span><strong id="stat-full-val">75%</strong></div>
+          <div class="meter"><div id="stat-full-bar" class="meter-fill fill-full"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-head"><span>기분</span><strong id="stat-mood-val">70%</strong></div>
+          <div class="meter"><div id="stat-mood-bar" class="meter-fill fill-mood"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-head"><span>하찮음</span><strong id="stat-derp-val">12</strong></div>
+          <div class="meter"><div id="stat-derp-bar" class="meter-fill fill-derp"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-head"><span>성장도</span><strong id="exp-text">0/100</strong></div>
+          <div class="meter"><div id="exp-bar" class="meter-fill fill-exp"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 기본 액션 버튼 -->
+    <section class="actions-grid" aria-label="쿠키와 놀기">
+      <button id="btn-feed" class="action-btn" type="button">
+        <span class="action-emoji" aria-hidden="true">🐟</span>
+        <span class="action-title">츄르 주기</span>
+      </button>
+      <button id="btn-pet" class="action-btn" type="button">
+        <span class="action-emoji" aria-hidden="true">🤲</span>
+        <span class="action-title">쓰다듬기</span>
+      </button>
+      <button id="btn-play" class="action-btn" type="button">
+        <span class="action-emoji" aria-hidden="true">🧸</span>
+        <span class="action-title">장난감 놀기</span>
+      </button>
+      <button id="btn-sleep" class="action-btn" type="button">
+        <span class="action-emoji" aria-hidden="true">🍞</span>
+        <span class="action-title">식빵 굽기</span>
+      </button>
+      <button id="btn-call" class="action-btn" type="button">
+        <span class="action-emoji" aria-hidden="true">📣</span>
+        <span class="action-title">이름 부르기</span>
+      </button>
+      <button id="btn-cup" class="action-btn action-useless" type="button">
+        <span class="action-emoji" aria-hidden="true">🥛</span>
+        <span class="action-title">물건 밀기</span>
+      </button>
+    </section>
+
+    <p id="activity-log" class="activity-log" aria-live="polite">
+      손가락으로 3D 쿠키를 이리저리 돌려보세요!
+    </p>
+  </div>
+
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js?v=3d1"></script>
+</body>
+</html>
