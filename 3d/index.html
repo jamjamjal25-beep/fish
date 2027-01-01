@@ -7,11 +7,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>쿠키 키우기 3D</title>
-  <meta name="description" content="살구색 몸에 등 갈색 줄무늬 3개가 매력인 3D 쿠키를 돌려보고 놀아주는 게임.">
+  <meta name="description" content="살구색 몸에 등 갈색 줄무늬 3개가 매력인 3D 쿠키를 돌려보고 직접 놀아주는 게임.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3d1">
+  <link rel="stylesheet" href="styles.css?v=3d2">
   <script type="importmap">
     {
       "imports": {
@@ -47,10 +47,50 @@
     <!-- 3D 캔버스 무대 -->
     <section class="stage-3d" id="stage-3d" aria-label="3D 쿠키의 공간">
       <canvas id="cookie-canvas"></canvas>
+      <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
       <div id="speech-bubble" class="speech-bubble" aria-live="polite">
         드래그해서 나를 360도 돌려봐라옹!
       </div>
       <div id="drag-hint" class="drag-hint" aria-hidden="true">👆 드래그: 회전 · 핀치: 확대</div>
+
+      <!-- 직접 끌어다 먹이는 츄르 -->
+      <div id="churu-stick" class="churu-stick" role="slider" aria-label="쿠키 입으로 츄르 끌어다 주기" tabindex="0" hidden>
+        츄르
+      </div>
+
+      <!-- 직접 끌어당겨 노는 장난감 -->
+      <div id="toy-item" class="toy-item" role="button" aria-label="장난감을 끌어 쿠키와 놀아주기" tabindex="0" hidden>
+        🪶
+      </div>
+
+      <!-- 직접 톡톡 미는 물건 버튼 (터치 편의) -->
+      <button id="cup-nudge-btn" class="cup-nudge-btn" type="button" hidden>
+        🥛 톡! 밀기
+      </button>
+
+      <!-- 주방 직접 칼로 썰기 도마 -->
+      <div id="cook-board" class="cook-board" hidden>
+        <div class="board-surface">
+          <div class="board-food" id="board-food">🐟</div>
+          <div class="board-slices" id="board-slices" aria-hidden="true"></div>
+        </div>
+        <button id="cook-knife" class="cook-knife" type="button" aria-label="칼로 재료 썰기">🔪</button>
+      </div>
+
+      <!-- 주방 직접 저어 끓이는 냄비 -->
+      <div id="cook-pot-ui" class="cook-pot-ui" hidden>
+        <button id="cook-pot-btn" class="cook-pot-btn" type="button" aria-label="냄비 휘저어 끓이기">
+          <span class="simmer-fire" aria-hidden="true">🔥</span>
+          <span class="simmer-pot" aria-hidden="true">🍲</span>
+          <span class="simmer-ladle" id="simmer-ladle" aria-hidden="true">🥄</span>
+        </button>
+      </div>
+
+      <!-- 직접 조작 안내 배너 -->
+      <div id="interaction-banner" class="interaction-banner" hidden>
+        <span id="interaction-text">츄르를 끌어 쿠키 입에 가져다 대세요!</span>
+        <button id="interaction-done" class="interaction-done" type="button">끝내기</button>
+      </div>
     </section>
 
     <!-- 장소별 특별 액션 -->
@@ -144,6 +184,6 @@
 
   <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
 
-  <script type="module" src="app.js?v=3d1"></script>
+  <script type="module" src="app.js?v=3d2"></script>
 </body>
 </html>
