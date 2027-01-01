@@ -6,23 +6,23 @@
   <meta name="theme-color" content="#f8f2e8">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <title>쓸데없는 고양이 키우기 - 쿠키와 친구들</title>
-  <meta name="description" content="귀여운 쿠키와 친구들을 골라 다양한 자세로 놀아주는 방구석 고양이 키우기 게임.">
-  <meta property="og:title" content="쓸데없는 고양이 키우기">
-  <meta property="og:description" content="밥 주고, 배 뒤집고, 기지개 켜고, 물컵 밀어뜨리는 하찮은 냥이 키우기 게임!">
+  <title>쿠키 키우기</title>
+  <meta name="description" content="살구색 몸에 등 갈색 줄무늬 3개가 매력인 쿠키를 직접 놀아주고 꾸미는 야르한 고양이 키우기 게임.">
+  <meta property="og:title" content="쿠키 키우기">
+  <meta property="og:description" content="쿠키에게 직접 츄르 주고, 배 문지르고, 레이저 쏘고, 악세서리까지 씌워주는 게임!">
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <div class="app-shell">
     <!-- 상단 바 -->
     <header class="top-bar">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true">🐾</span>
-        <span class="brand-name">쓸데없는 냥이</span>
+        <span class="brand-mark" aria-hidden="true">🍪</span>
+        <span class="brand-name">쿠키 키우기</span>
       </div>
       <div class="top-actions">
         <button id="sound-toggle" class="icon-btn" type="button" aria-label="효과음 켜기/끄기" aria-pressed="true" title="효과음">
@@ -34,49 +34,38 @@
       </div>
     </header>
 
-    <!-- 화면 1: 고양이 선택 -->
-    <main id="select-screen" class="screen">
+    <!-- 화면 1: 쿠키 키우기 시작 -->
+    <main id="select-screen" class="screen start-screen">
       <section class="intro">
-        <h1>오늘부터 모실<br>주인님을 골라주세요</h1>
-        <p class="subtitle">효과는 전혀 없지만, 보고 있으면 시간이 사라집니다.</p>
+        <h1>오늘부터 모실<br>주인님은 쿠키!</h1>
+        <p class="subtitle">살구색 몸에 등 갈색 줄무늬 3개, 하찮음 만렙.</p>
       </section>
 
-      <section class="cat-grid" aria-label="고양이 선택 목록">
-        <!-- JS가 카드 4장을 렌더링 -->
-      </section>
+      <div class="start-hero" aria-hidden="true">
+        <div id="hero-cookie-svg" class="hero-cookie-svg"></div>
+      </div>
 
-      <section class="name-picker" aria-label="고양이 이름 입력">
-        <label for="cat-name-input" class="name-label">이름 지어주기</label>
-        <div class="name-row">
-          <input
-            id="cat-name-input"
-            type="text"
-            maxlength="12"
-            placeholder="예: 쿠키, 감자, 대왕님"
-            autocomplete="off"
-          >
-          <button id="random-name-btn" class="secondary-btn" type="button" title="랜덤 이름">🎲</button>
-        </div>
-        <button id="start-btn" class="primary-btn" type="button">이 고양이 모시기</button>
+      <section class="start-cta">
+        <button id="start-btn" class="primary-btn" type="button">쿠키 키우기 시작</button>
       </section>
     </main>
 
-    <!-- 화면 2: 고양이 키우기 -->
+    <!-- 화면 2: 쿠키 키우기 -->
     <main id="play-screen" class="screen" hidden>
       <!-- 프로필 헤더 -->
-      <section class="cat-header" aria-label="고양이 정보">
+      <section class="cat-header" aria-label="쿠키 정보">
         <div class="cat-title-wrap">
           <div class="cat-name-line">
-            <h1 id="active-cat-name">치즈</h1>
+            <h1 id="active-cat-name">쿠키</h1>
             <span id="level-badge" class="level-badge">Lv.1</span>
           </div>
-          <p id="stage-label" class="stage-label">아기 냥이</p>
+          <p id="stage-label" class="stage-label">아기 쿠키</p>
         </div>
-        <button id="switch-cat-btn" class="text-btn" type="button">다시 고르기</button>
+        <button id="switch-cat-btn" class="text-btn" type="button">처음으로</button>
       </section>
 
       <!-- 거실 무대 -->
-      <section class="room-stage" id="room-stage" aria-label="고양이 방">
+      <section class="room-stage" id="room-stage" aria-label="쿠키의 방">
         <div class="window-light" aria-hidden="true"></div>
         <div class="shelf-cup-wrap" aria-hidden="true">
           <div class="shelf"></div>
@@ -96,8 +85,8 @@
         <!-- 파티클 레이어 -->
         <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
 
-        <!-- 클릭 가능한 고양이 SVG -->
-        <button id="cat-button" class="cat-button" type="button" aria-label="고양이 쓰다듬기">
+        <!-- 클릭 가능한 쿠키 SVG -->
+        <button id="cat-button" class="cat-button" type="button" aria-label="쿠키 쓰다듬기">
           <span id="cat-stage-svg" class="cat-svg-holder"></span>
         </button>
 
@@ -118,8 +107,8 @@
         <div class="rug" aria-hidden="true"></div>
       </section>
 
-      <!-- 자세 바꾸기 바 (모바일 가로 스와이프 / 탭) -->
-      <section class="pose-bar" aria-label="고양이 자세 바꾸기">
+      <!-- 자세 바꾸기 바 -->
+      <section class="pose-bar" aria-label="쿠키 자세 바꾸기">
         <div class="pose-scroll" id="pose-buttons">
           <button type="button" class="pose-chip" data-pose="sit" aria-pressed="true">앉기</button>
           <button type="button" class="pose-chip" data-pose="loaf" aria-pressed="false">식빵</button>
@@ -131,8 +120,16 @@
         </div>
       </section>
 
-      <!-- 쓸데없는 능력치 -->
-      <section class="stats-panel" aria-label="고양이 상태">
+      <!-- 악세서리 꾸미기 바 (레벨업으로 해금!) -->
+      <section class="acc-bar" aria-label="쿠키 악세서리 꾸미기">
+        <span class="acc-bar-label">꾸미기</span>
+        <div class="pose-scroll" id="acc-buttons">
+          <!-- JS가 레벨 잠금 상태와 함께 렌더링 -->
+        </div>
+      </section>
+
+      <!-- 능력치 -->
+      <section class="stats-panel" aria-label="쿠키 상태">
         <div class="stat-item">
           <div class="stat-head">
             <span>배부름</span>
@@ -163,7 +160,7 @@
         </div>
       </section>
 
-      <!-- 경험치 / 쓸모없음 기록 -->
+      <!-- 성장도 / 물컵 기록 -->
       <div class="exp-strip">
         <div class="exp-row">
           <span>성장도 <strong id="exp-text">0 / 100</strong></span>
@@ -173,7 +170,7 @@
       </div>
 
       <!-- 액션 버튼들 -->
-      <section class="actions-grid" aria-label="고양이와 놀기">
+      <section class="actions-grid" aria-label="쿠키와 놀기">
         <button id="btn-feed" class="action-btn" type="button">
           <span class="action-emoji" aria-hidden="true">🐟</span>
           <span class="action-title">츄르 주기</span>
@@ -202,24 +199,24 @@
 
       <!-- 최근 활동 한 줄 로그 -->
       <p id="activity-log" class="activity-log" aria-live="polite">
-        아무것도 안 했는데도 이미 귀여움이 초과되었습니다.
+        쿠키가 거실 한가운데를 차지했습니다.
       </p>
     </main>
   </div>
 
-  <!-- 고양이 변경 확인 모달 (native <dialog>) -->
+  <!-- 처음부터 다시 시작 확인 모달 -->
   <dialog id="switch-dialog" aria-labelledby="switch-dialog-title">
-    <h1 id="switch-dialog-title">다른 주인님을 모실까요?</h1>
-    <p class="dialog-body">지금 키우던 고양이와의 쓸데없는 추억과 물컵 기록이 사라집니다.</p>
+    <h1 id="switch-dialog-title">처음부터 다시 시작할까요?</h1>
+    <p class="dialog-body">지금 키우던 쿠키와의 야르한 추억과 물컵 기록, 모은 악세서리가 사라집니다.</p>
     <form method="dialog" class="dialog-actions">
       <button value="cancel" class="secondary-btn" autofocus>계속 키우기</button>
-      <button value="confirm" class="danger-btn">새로 고르기</button>
+      <button value="confirm" class="danger-btn">다시 시작하기</button>
     </form>
   </dialog>
 
   <!-- 토스트 알림 -->
   <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

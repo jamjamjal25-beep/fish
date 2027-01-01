@@ -1,53 +1,24 @@
 (() => {
-  const STORAGE_KEY = 'useless_cat_game_v3';
+  const STORAGE_KEY = 'cookie_game_v4';
 
-  // 쿠키_그림.png + 사용자 수정 반영:
-  // 1) 머리 위 갈색 두건(무늬) 위에 두 눈이 또렷하게 올라감
-  // 2) 몸은 전부 살구색(#ffd4a0) + 등에 갈색 줄무늬 3개(#8a4f23)
-  // 3) 두꺼운 손그림 검은 윤곽선(#121010)
+  // 원본 쿠키_그림.png 기준 팔레트
   const INK = '#121010';
+  const COOKIE = {
+    name: '쿠키',
+    topColor: '#8a4f23',
+    creamColor: '#ffd4a0',
+    stripeColor: '#8a4f23',
+    eyeColor: '#121010',
+  };
 
-  const CATS = [
-    {
-      id: 'cookie',
-      name: '쿠키',
-      tagline: '살구색 몸에 등 갈색 줄무늬 3개가 포인트!',
-      topColor: '#8a4f23',
-      creamColor: '#ffd4a0',
-      stripeColor: '#8a4f23',
-      eyeColor: '#121010',
-      defaultNames: ['쿠키', '초코', '모카', '브라우니', '감자'],
-    },
-    {
-      id: 'cheese',
-      name: '치즈 쿠키',
-      tagline: '노릇노릇 구워진 새벽 4시 밥 도둑',
-      topColor: '#dc8f36',
-      creamColor: '#ffebc2',
-      stripeColor: '#c97222',
-      eyeColor: '#121010',
-      defaultNames: ['치즈', '호박', '식빵', '인절미', '귤'],
-    },
-    {
-      id: 'black',
-      name: '깜이 쿠키',
-      tagline: '어둠 속에서 ω 입만 동동 떠다님',
-      topColor: '#3a353c',
-      creamColor: '#f8e6ce',
-      stripeColor: '#3a353c',
-      eyeColor: '#121010',
-      defaultNames: ['깜이', '연탄', '김밥', '짜장', '그림자'],
-    },
-    {
-      id: 'strawberry',
-      name: '딸기 쿠키',
-      tagline: '아무 생각 없이 뒹굴거리는 찹쌀떡',
-      topColor: '#d9888c',
-      creamColor: '#fff1e6',
-      stripeColor: '#c46c72',
-      eyeColor: '#121010',
-      defaultNames: ['딸기', '모찌', '우유', '피치', '말랑이'],
-    },
+  // 레벨업으로 해금되는 악세서리 목록
+  const ACCESSORIES = [
+    { id: 'none', label: '없음', reqLevel: 1 },
+    { id: 'ribbon', label: '리본', reqLevel: 1 },
+    { id: 'glasses', label: '선글라스', reqLevel: 2 },
+    { id: 'leaf', label: '새싹', reqLevel: 3 },
+    { id: 'halo', label: '천사링', reqLevel: 4 },
+    { id: 'crown', label: '왕관', reqLevel: 5 },
   ];
 
   const POSE_META = {
@@ -55,74 +26,68 @@
       label: '앉기',
       anim: '',
       quote: '집사야, 눈 마주쳤으니까 밥 줘.',
-      log: '얌전하게 앉아있지만 속으로는 딴생각 중입니다.',
+      log: '동글동글 앉아서 딴생각 중입니다.',
     },
     loaf: {
       label: '식빵',
       anim: 'state-sleep',
-      quote: '노릇노릇 식빵 굽는 중... 건드리지 마.',
-      log: '앞발을 몸 밑에 숨기고 줄무늬 3개를 뽐내고 있습니다.',
+      quote: '동그란 모닝빵 되는 중... 건드리지 마.',
+      log: '몸을 완벽하게 동그랗게 말고 있습니다.',
     },
     stretch: {
       label: '기지개',
       anim: 'state-stretch',
-      quote: '끄으으응... 허리 펴는 중이다.',
-      log: '쭉 늘어난 등에 갈색 줄무늬 3개가 선명합니다.',
+      quote: '끄으으응... 허리 쭉 펴는 중.',
+      log: '하찮고 쭉쭉한 기지개를 켜고 있습니다.',
     },
     belly: {
       label: '배까기',
       anim: 'state-belly',
-      quote: '살구색 배 만져도 된다. (2초 뒤 물 수도 있음)',
-      log: '무방비하게 배를 까고 뒹굴거리는 중입니다.',
+      quote: '배 만져도 됨. (2초 뒤 물 수도 있음)',
+      log: '동그란 살구색 배를 냅다 까고 있습니다.',
     },
     jump: {
       label: '폴짝',
       anim: 'state-jump',
-      quote: '우다다다!! 중력 따위 무시한다!',
-      log: '아무 이유 없이 허공으로 점프했습니다.',
+      quote: '통통!! 이유 없이 뛰는 중이다!',
+      log: '감자처럼 통통 뛰어오르고 있습니다.',
     },
     swat: {
       label: '앞발',
       anim: 'state-swat',
-      quote: '여기 있는 물컵... 떨어져도 되나?',
-      log: '장난기 가득한 앞발을 쭉 뻗고 있습니다.',
+      quote: '저기 물컵... 톡 쳐도 되나?',
+      log: '짧은 앞발을 들며 장난을 치고 있습니다.',
     },
     back: {
       label: '등돌림',
       anim: 'state-back',
-      quote: '(들었지만 안 쳐다볼 거다.)',
-      log: '갈색 줄무늬 3개가 그려진 등을 보여주고 있습니다.',
+      quote: '(들었지만 안 볼 거다.)',
+      log: '등 갈색 줄무늬 3개를 대놓고 보여주고 있습니다.',
     },
   };
 
   const STAGES = [
-    { level: 1, title: '아기 쿠키 (하찮음 싹트는 중)' },
-    { level: 2, title: '쪼꼬미 쿠키 (물컵 탐지 능력 획득)' },
-    { level: 3, title: '빵실 쿠키 (식빵 장인 자격증 보유)' },
-    { level: 4, title: '대왕 쿠키 (집사 무시 전문가)' },
-    { level: 5, title: '우주 최강 쓸모없는 신(神) 쿠키' },
+    { level: 1, title: '아기 쿠키 (리본 착용 가능!)' },
+    { level: 2, title: '쪼꼬미 쿠키 (선글라스 해금!)' },
+    { level: 3, title: '동글 쿠키 (새싹 해금!)' },
+    { level: 4, title: '대왕 쿠키 (천사링 해금!)' },
+    { level: 5, title: '우주 최강 야르한 신(神) 쿠키' },
   ];
 
   const IDLE_THOUGHTS = [
     '집사야, 거기 있는 거 안다. 근데 안 갈 거다.',
     '방금 공기를 3분째 뚫어져라 쳐다봤다.',
-    '내 등 줄무늬 3개, 직접 그린 거 티 나나?',
-    '오늘 할 일: 숨 쉬기, 식빵 굽기, 물컵 보기.',
+    '내 등 줄무늬 3개, 은근 힙하지?',
+    '오늘 할 일: 숨 쉬기, 동그랗게 말기, 물컵 보기.',
     '손에 츄르 없으면 말 걸지 마라.',
     '네가 핸드폰 보는 동안 난 뱃살을 접었다.',
     '방금 심오한 생각을 했다. ...까먹었다.',
   ];
 
-  const RANDOM_NAMES = [
-    '쿠키', '감자', '춘식', '두부', '호두', '김춘배', '만두',
-    '대왕님', '고구마', '쪼꼬', '보리', '젤리', '우동', '어묵',
-  ];
-
   const DEFAULT_STATE = {
     started: false,
-    catId: 'cookie',
-    catName: '쿠키',
     pose: 'sit',
+    accessory: 'none',
     level: 1,
     exp: 0,
     full: 75,
@@ -136,13 +101,11 @@
   };
 
   let state = loadState();
-  let selectedCatId = state.catId;
   let audioCtx = null;
   let animTimer = null;
   let toastTimer = null;
   let cupBusy = false;
 
-  // 직접 조작 모드 상태: null | 'feed' | 'pet' | 'laser' | 'cup'
   let activeMode = null;
   let churuBites = 0;
   let lastChuruBiteAt = 0;
@@ -156,9 +119,7 @@
   const el = {
     selectScreen: document.getElementById('select-screen'),
     playScreen: document.getElementById('play-screen'),
-    catGrid: document.querySelector('.cat-grid'),
-    catNameInput: document.getElementById('cat-name-input'),
-    randomNameBtn: document.getElementById('random-name-btn'),
+    heroCookieSvg: document.getElementById('hero-cookie-svg'),
     startBtn: document.getElementById('start-btn'),
     activeCatName: document.getElementById('active-cat-name'),
     levelBadge: document.getElementById('level-badge'),
@@ -169,6 +130,7 @@
     catButton: document.getElementById('cat-button'),
     catStageSvg: document.getElementById('cat-stage-svg'),
     poseButtons: document.getElementById('pose-buttons'),
+    accButtons: document.getElementById('acc-buttons'),
     speechBubble: document.getElementById('speech-bubble'),
     laserDot: document.getElementById('laser-dot'),
     fxLayer: document.getElementById('fx-layer'),
@@ -224,270 +186,306 @@
     return Math.max(min, Math.min(max, num));
   }
 
-  function getCat(id) {
-    return CATS.find((c) => c.id === id) || CATS[0];
-  }
-
-  // --- 쿠키 손그림 머리 SVG ---
-  // 원본 쿠키_그림.png 비율: 눈이 갈색 무늬 경계선(시작하는 선) 위에 살짝 걸치듯 얹혀있음!
-  function cookieHead(cat, expr = 'normal', staticPreview = false) {
+  // --- 쿠키 손그림 머리 (눈이 무늬 시작 선 위에 딱 얹힘!) ---
+  function cookieHead(expr = 'normal', staticPreview = false, acc = 'none', isBack = false) {
     const headShape = `M -46 8 C -49 -6 -43 -18 -36 -27 L -29 -39 C -27 -41 -22 -39 -15 -29 Q 0 -31 15 -28 L 28 -44 C 31 -46 35 -42 39 -26 C 46 -14 50 -2 47 10 C 44 22 22 30 -3 30 C -28 30 -44 21 -46 8 Z`;
-    // 무늬 경계선이 중앙 ^ (-4) 에서 양옆 눈 아래쪽 (x=±15에서 y≈7) 을 정확히 통과해 양 볼로 이어짐
     const hoodShape = `M -46 8 C -49 -6 -43 -18 -36 -27 L -29 -39 C -27 -41 -22 -39 -15 -29 Q 0 -31 15 -28 L 28 -44 C 31 -46 35 -42 39 -26 C 46 -14 50 -2 47 10 Q 32 10 17 7 Q 6 3 0 -4 Q -6 3 -17 7 Q -32 10 -46 8 Z`;
 
-    let eyes = '';
-    if (expr === 'happy') {
-      eyes = `
-        <path d="M -22 5 Q -15 -3 -8 5" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/>
-        <path d="M 8 5 Q 15 -3 22 5" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/>
-      `;
-    } else if (expr === 'sleep') {
-      eyes = `
-        <path d="M -22 5 Q -15 11 -8 5" fill="none" stroke="${INK}" stroke-width="3.8" stroke-linecap="round"/>
-        <path d="M 8 5 Q 15 11 22 5" fill="none" stroke="${INK}" stroke-width="3.8" stroke-linecap="round"/>
-      `;
-    } else if (expr === 'ignore') {
-      eyes = `
-        <line x1="-22" y1="1" x2="-9" y2="4" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
-        <ellipse cx="-16" cy="5.5" rx="3.2" ry="4" fill="${INK}"/>
-        <line x1="9" y1="4" x2="22" y2="1" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
-        <ellipse cx="14" cy="5.5" rx="3.2" ry="4" fill="${INK}"/>
-      `;
-    } else if (expr === 'play' || expr === 'eat') {
-      eyes = `
-        <ellipse cx="-15" cy="4" rx="5" ry="6.8" fill="${cat.eyeColor}"/>
-        <circle cx="-13.5" cy="1.5" r="2" fill="#fff"/>
-        <ellipse cx="15" cy="4" rx="5" ry="6.8" fill="${cat.eyeColor}"/>
-        <circle cx="16.5" cy="1.5" r="2" fill="#fff"/>
-      `;
-    } else {
-      // 원본처럼 갈색 무늬 경계선에 딱 얹혀있는 까만 세로 점눈
-      eyes = `
-        <g class="${staticPreview ? '' : 'cat-eyes-open'}">
-          <ellipse cx="-15" cy="4" rx="4.4" ry="6.4" fill="${cat.eyeColor}"/>
-          <ellipse cx="15" cy="4" rx="4.4" ry="6.4" fill="${cat.eyeColor}"/>
-        </g>
-      `;
+    let faceDetails = '';
+    if (!isBack) {
+      let eyes = '';
+      if (expr === 'happy') {
+        eyes = `
+          <path d="M -22 5 Q -15 -3 -8 5" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M 8 5 Q 15 -3 22 5" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/>
+        `;
+      } else if (expr === 'sleep') {
+        eyes = `
+          <path d="M -22 5 Q -15 11 -8 5" fill="none" stroke="${INK}" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M 8 5 Q 15 11 22 5" fill="none" stroke="${INK}" stroke-width="3.8" stroke-linecap="round"/>
+        `;
+      } else if (expr === 'ignore') {
+        eyes = `
+          <line x1="-22" y1="1" x2="-9" y2="4" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="-16" cy="5.5" rx="3.2" ry="4" fill="${INK}"/>
+          <line x1="9" y1="4" x2="22" y2="1" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+          <ellipse cx="14" cy="5.5" rx="3.2" ry="4" fill="${INK}"/>
+        `;
+      } else if (expr === 'play' || expr === 'eat') {
+        eyes = `
+          <ellipse cx="-15" cy="4" rx="5" ry="6.8" fill="${COOKIE.eyeColor}"/>
+          <circle cx="-13.5" cy="1.5" r="2" fill="#fff"/>
+          <ellipse cx="15" cy="4" rx="5" ry="6.8" fill="${COOKIE.eyeColor}"/>
+          <circle cx="16.5" cy="1.5" r="2" fill="#fff"/>
+        `;
+      } else {
+        eyes = `
+          <g class="${staticPreview ? '' : 'cat-eyes-open'}">
+            <ellipse cx="-15" cy="4" rx="4.4" ry="6.4" fill="${COOKIE.eyeColor}"/>
+            <ellipse cx="15" cy="4" rx="4.4" ry="6.4" fill="${COOKIE.eyeColor}"/>
+          </g>
+        `;
+      }
+
+      const mouth =
+        expr === 'eat'
+          ? `<ellipse cx="0" cy="14.5" rx="5.8" ry="6.4" fill="#e07474" stroke="${INK}" stroke-width="3.2"/>`
+          : `<path d="M -8 12 C -9 17 -3 19 0 13 C 3 19 9 17 8 11" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+      faceDetails = `${eyes}${mouth}`;
     }
 
-    const mouth =
-      expr === 'eat'
-        ? `<ellipse cx="0" cy="14.5" rx="5.8" ry="6.4" fill="#e07474" stroke="${INK}" stroke-width="3.2"/>`
-        : `<path d="M -8 12 C -9 17 -3 19 0 13 C 3 19 9 17 8 11" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
-
-    return `
-      <path d="${headShape}" fill="${cat.creamColor}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
-      <path d="${hoodShape}" fill="${cat.topColor}" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
-      <path d="${headShape}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
-      ${eyes}
-      ${mouth}
-    `;
-  }
-
-  function crownMarkup(level, x = 0, y = -52, staticPreview = false) {
-    if (staticPreview) return '';
-    if (level >= 5) {
-      return `
-        <g class="cat-crown" transform="translate(${x}, ${y})">
+    // 악세서리 (머리에 자연스럽게 부착!)
+    let accMarkup = '';
+    if (acc === 'glasses' && !isBack) {
+      accMarkup = `
+        <g>
+          <rect x="-27" y="-4" width="21" height="14" rx="5" fill="#232024" stroke="${INK}" stroke-width="3"/>
+          <rect x="6" y="-4" width="21" height="14" rx="5" fill="#232024" stroke="${INK}" stroke-width="3"/>
+          <line x1="-6" y1="2" x2="6" y2="2" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="-22" y1="0" x2="-17" y2="0" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+          <line x1="11" y1="0" x2="16" y2="0" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+        </g>
+      `;
+    } else if (acc === 'leaf') {
+      accMarkup = `
+        <g transform="translate(0, -30)">
+          <path d="M 0 2 Q 0 -10 2 -14" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M 2 -14 Q 16 -22 20 -10 Q 10 -4 2 -14 Z" fill="#6fb068" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>
+        </g>
+      `;
+    } else if (acc === 'halo') {
+      accMarkup = `
+        <g class="cat-crown" transform="translate(0, -48)">
+          <ellipse cx="0" cy="0" rx="20" ry="6" fill="none" stroke="#f2be42" stroke-width="4.5"/>
+          <ellipse cx="0" cy="0" rx="20" ry="6" fill="none" stroke="#fff5c0" stroke-width="1.5"/>
+        </g>
+      `;
+    } else if (acc === 'crown') {
+      accMarkup = `
+        <g class="cat-crown" transform="translate(0, -44)">
           <path d="M -18 10 L -13 -10 L 0 2 L 13 -10 L 18 10 Z" fill="#f7c948" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
           <circle cx="-13" cy="-11" r="2.6" fill="#ff7676"/>
           <circle cx="0" cy="0" r="2.6" fill="#70b5ff"/>
           <circle cx="13" cy="-11" r="2.6" fill="#ff7676"/>
         </g>
       `;
-    }
-    if (level >= 4) {
-      return `
-        <g class="cat-crown" transform="translate(${x}, ${y + 6})">
-          <ellipse cx="0" cy="0" rx="18" ry="5.5" fill="none" stroke="#f2be42" stroke-width="4"/>
+    } else if (acc === 'ribbon') {
+      accMarkup = `
+        <g transform="translate(0, 29)">
+          <path d="M 0 0 L -15 -8 C -18 0 -18 6 -15 9 Z" fill="#e85f6b" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M 0 0 L 15 -8 C 18 0 18 6 15 9 Z" fill="#e85f6b" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>
+          <circle cx="0" cy="0" r="5" fill="#ff8d96" stroke="${INK}" stroke-width="2.6"/>
         </g>
       `;
     }
-    return '';
+
+    if (isBack) {
+      return `
+        <path d="${headShape}" fill="${COOKIE.topColor}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+        ${accMarkup}
+      `;
+    }
+
+    return `
+      <path d="${headShape}" fill="${COOKIE.creamColor}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="${hoodShape}" fill="${COOKIE.topColor}" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="${headShape}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+      ${faceDetails}
+      ${accMarkup}
+    `;
   }
 
-  // --- 7가지 자세 (전부 살구색 몸 + 등 갈색 줄무늬 3개!) ---
-  function buildCatSVG(cat, { pose = 'sit', expr = 'normal', level = 1, staticPreview = false } = {}) {
+  // --- 더 자연스럽고 하찮은 7가지 찹쌀떡 자세! (전부 살구색 몸 + 등 갈색 줄무늬 3개) ---
+  function buildCatSVG({ pose = 'sit', expr = 'normal', staticPreview = false, acc = state.accessory } = {}) {
+    const body = COOKIE.creamColor;
+    const stripe = COOKIE.stripeColor;
+
     if (staticPreview) {
       return `
-        <svg viewBox="-56 -54 112 94" aria-hidden="true">
-          ${cookieHead(cat, 'normal', true)}
+        <svg viewBox="0 0 220 180" aria-hidden="true">
+          <g class="cat-body-group">
+            <path class="cat-tail" d="M 142 142 Q 172 138 172 114" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>
+            <path class="cat-tail" d="M 142 142 Q 172 138 172 114" fill="none" stroke="${body}" stroke-width="8" stroke-linecap="round"/>
+            <path d="M 68 152 C 62 124 78 96 110 96 C 142 96 158 124 152 152 C 148 164 72 164 68 152 Z"
+              fill="${body}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+            <path d="M 149 122 Q 137 122 130 126" fill="none" stroke="${stripe}" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M 152 135 Q 139 135 132 139" fill="none" stroke="${stripe}" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M 148 148 Q 136 147 130 150" fill="none" stroke="${stripe}" stroke-width="6" stroke-linecap="round"/>
+            <ellipse cx="90" cy="158" rx="12" ry="7.5" fill="${body}" stroke="${INK}" stroke-width="3.8"/>
+            <ellipse cx="130" cy="158" rx="12" ry="7.5" fill="${body}" stroke="${INK}" stroke-width="3.8"/>
+            <g transform="translate(110, 82) scale(1.05)">
+              ${cookieHead('normal', true, 'none')}
+            </g>
+          </g>
         </svg>
       `;
     }
 
-    const body = cat.creamColor;
-    const stripe = cat.stripeColor;
-    const fat = level >= 3 ? 4 : 0;
-
     if (pose === 'loaf') {
-      // 식빵 자세: 살구색 몸 + 등 위로 갈색 줄무늬 3개
+      // 동그란 식빵/모닝빵 자세!!
       return `
         <svg viewBox="0 0 220 180" aria-hidden="true">
           <g class="cat-body-group">
-            <path class="cat-tail" d="M 164 134 Q 186 126 178 108" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>
-            <path class="cat-tail" d="M 164 134 Q 186 126 178 108" fill="none" stroke="${body}" stroke-width="8" stroke-linecap="round"/>
-            <path d="M 42 138 C 36 102 68 78 118 78 C 166 78 182 104 176 138 C 172 156 48 156 42 138 Z"
-              fill="${body}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
-            <!-- 등 갈색 줄무늬 3개 -->
-            <path d="M 118 81 Q 124 98 118 116" fill="none" stroke="${stripe}" stroke-width="7.5" stroke-linecap="round"/>
-            <path d="M 136 82 Q 142 100 135 118" fill="none" stroke="${stripe}" stroke-width="7.5" stroke-linecap="round"/>
-            <path d="M 153 89 Q 158 105 151 120" fill="none" stroke="${stripe}" stroke-width="7" stroke-linecap="round"/>
-            <g transform="translate(82, 104) scale(0.95)">
-              ${cookieHead(cat, expr === 'normal' ? 'sleep' : expr)}
+            <!-- 살짝 삐져나온 짧은 꼬리 -->
+            <path class="cat-tail" d="M 160 132 Q 178 130 176 116" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/>
+            <path class="cat-tail" d="M 160 132 Q 178 130 176 116" fill="none" stroke="${body}" stroke-width="7.5" stroke-linecap="round"/>
+            <!-- 완벽하게 동그랗고 말랑한 몸! -->
+            <circle cx="110" cy="116" r="48" fill="${body}" stroke="${INK}" stroke-width="4.5"/>
+            <!-- 둥근 등을 따라 곡선으로 그려진 갈색 줄무늬 3개 -->
+            <path d="M 134 78 Q 146 92 146 108" fill="none" stroke="${stripe}" stroke-width="7" stroke-linecap="round"/>
+            <path d="M 122 72 Q 134 86 134 102" fill="none" stroke="${stripe}" stroke-width="7" stroke-linecap="round"/>
+            <path d="M 108 69 Q 120 82 120 96" fill="none" stroke="${stripe}" stroke-width="6.5" stroke-linecap="round"/>
+            <!-- 앞발 쏙 말린 흔적 -->
+            <path d="M 80 154 Q 94 162 106 154" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>
+            <path d="M 114 154 Q 126 162 140 154" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/>
+            <!-- 동그란 몸에 폭 안긴 쿠키 얼굴 -->
+            <g transform="translate(94, 114) scale(0.9)">
+              ${cookieHead(expr === 'normal' ? 'sleep' : expr, false, acc)}
             </g>
-            <text x="150" y="62" font-family="Jua, sans-serif" font-size="18" fill="${INK}" opacity="0.65">z</text>
-            <text x="166" y="46" font-family="Jua, sans-serif" font-size="22" fill="${INK}" opacity="0.48">Z</text>
-            ${crownMarkup(level, 82, 48)}
+            <text x="158" y="68" font-family="Jua, sans-serif" font-size="18" fill="${INK}" opacity="0.65">z</text>
+            <text x="172" y="52" font-family="Jua, sans-serif" font-size="22" fill="${INK}" opacity="0.46">Z</text>
           </g>
         </svg>
       `;
     }
 
     if (pose === 'stretch') {
-      // 기지개: 살구색 몸 + 늘어난 등에 갈색 줄무늬 3개
+      // 자연스럽고 하찮은 고양이 쭉쭉이(기지개) 아치
       return `
         <svg viewBox="0 0 220 180" aria-hidden="true">
           <g class="cat-body-group">
-            <path class="cat-tail" d="M 164 84 Q 178 44 162 28" fill="none" stroke="${INK}" stroke-width="15" stroke-linecap="round"/>
-            <path class="cat-tail" d="M 164 84 Q 178 44 162 28" fill="none" stroke="${body}" stroke-width="8.5" stroke-linecap="round"/>
-            <path d="M 152 100 L 160 150 Q 160 158 148 156 L 142 114 Z" fill="${body}" stroke="${INK}" stroke-width="4.2" stroke-linejoin="round"/>
-            <path d="M 74 134 C 98 118 122 86 154 84 C 172 82 178 106 164 118 C 138 136 102 152 72 148 Z"
+            <!-- ? 모양 꼬리 -->
+            <path class="cat-tail" d="M 158 96 Q 178 62 162 46" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>
+            <path class="cat-tail" d="M 158 96 Q 178 62 162 46" fill="none" stroke="${body}" stroke-width="8" stroke-linecap="round"/>
+            <!-- 부드럽게 휜 동글한 엉덩이~등~앞발 실루엣 -->
+            <path d="M 42 152 C 36 144 46 138 72 136 C 98 134 114 86 148 88 C 172 90 176 118 164 152 C 160 160 144 160 142 152 L 138 132 Q 112 138 82 156 C 58 162 46 158 42 152 Z"
               fill="${body}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
-            <!-- 등 갈색 줄무늬 3개 -->
-            <path d="M 105 112 Q 112 122 108 132" fill="none" stroke="${stripe}" stroke-width="6.5" stroke-linecap="round"/>
-            <path d="M 124 98 Q 132 110 128 122" fill="none" stroke="${stripe}" stroke-width="7" stroke-linecap="round"/>
-            <path d="M 142 88 Q 150 100 146 112" fill="none" stroke="${stripe}" stroke-width="7" stroke-linecap="round"/>
-            <path d="M 76 138 L 32 148 C 24 150 24 160 34 160 L 82 152 Z"
-              fill="${body}" stroke="${INK}" stroke-width="4.2" stroke-linejoin="round"/>
-            <g transform="translate(76, 114) rotate(-8) scale(0.84)">
-              ${cookieHead(cat, expr)}
+            <!-- 휜 등에 갈색 줄무늬 3개 -->
+            <path d="M 110 112 Q 118 122 114 130" fill="none" stroke="${stripe}" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M 126 98 Q 134 109 130 120" fill="none" stroke="${stripe}" stroke-width="7" stroke-linecap="round"/>
+            <path d="M 143 92 Q 150 104 146 116" fill="none" stroke="${stripe}" stroke-width="7" stroke-linecap="round"/>
+            <!-- 바닥에 낮게 깐 쿠키 머리 -->
+            <g transform="translate(76, 120) rotate(-6) scale(0.84)">
+              ${cookieHead(expr, false, acc)}
             </g>
-            ${crownMarkup(level, 72, 62)}
           </g>
         </svg>
       `;
     }
 
     if (pose === 'belly') {
-      // 배까기: 통통한 살구색 배 + 옆구리(등)로 살짝 보이는 갈색 줄무늬 3개
+      // 동글납작 찹쌀떡처럼 드러누워 배까기!
       return `
         <svg viewBox="0 0 220 180" aria-hidden="true">
           <g class="cat-body-group">
-            <path class="cat-tail" d="M 176 128 Q 198 118 192 94" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>
-            <path class="cat-tail" d="M 176 128 Q 198 118 192 94" fill="none" stroke="${body}" stroke-width="8" stroke-linecap="round"/>
-            <ellipse cx="96" cy="94" rx="10" ry="15" transform="rotate(-14 96 94)" fill="${body}" stroke="${INK}" stroke-width="4"/>
-            <ellipse cx="122" cy="91" rx="10" ry="14" transform="rotate(10 122 91)" fill="${body}" stroke="${INK}" stroke-width="4"/>
-            <ellipse cx="152" cy="100" rx="11" ry="16" transform="rotate(24 152 100)" fill="${body}" stroke="${INK}" stroke-width="4"/>
-            <ellipse cx="126" cy="128" rx="54" ry="28" fill="${body}" stroke="${INK}" stroke-width="4.5"/>
-            <!-- 옆구리에 살짝 비치는 갈색 줄무늬 3개 -->
-            <path d="M 106 141 Q 108 149 107 154" fill="none" stroke="${stripe}" stroke-width="6" stroke-linecap="round"/>
-            <path d="M 126 142 Q 128 150 127 156" fill="none" stroke="${stripe}" stroke-width="6" stroke-linecap="round"/>
-            <path d="M 146 140 Q 148 148 147 153" fill="none" stroke="${stripe}" stroke-width="6" stroke-linecap="round"/>
-            <g transform="translate(68, 114) rotate(-24) scale(0.86)">
-              ${cookieHead(cat, expr === 'normal' ? 'happy' : expr)}
+            <path class="cat-tail" d="M 168 138 Q 192 134 190 116" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/>
+            <path class="cat-tail" d="M 168 138 Q 192 134 190 116" fill="none" stroke="${body}" stroke-width="7.5" stroke-linecap="round"/>
+            <!-- 하늘로 삐죽 올라온 하찮은 짧은 발들 -->
+            <ellipse cx="96" cy="108" rx="9" ry="13" transform="rotate(-12 96 108)" fill="${body}" stroke="${INK}" stroke-width="3.8"/>
+            <ellipse cx="144" cy="108" rx="9" ry="13" transform="rotate(14 144 108)" fill="${body}" stroke="${INK}" stroke-width="3.8"/>
+            <!-- 통통하고 둥근 살구색 몸통 -->
+            <ellipse cx="122" cy="134" rx="50" ry="26" fill="${body}" stroke="${INK}" stroke-width="4.5"/>
+            <!-- 옆구리(등)로 살짝 보이는 갈색 줄무늬 3개 -->
+            <path d="M 104 145 Q 106 152 105 158" fill="none" stroke="${stripe}" stroke-width="6" stroke-linecap="round"/>
+            <path d="M 122 146 Q 124 153 123 159" fill="none" stroke="${stripe}" stroke-width="6" stroke-linecap="round"/>
+            <path d="M 140 144 Q 142 151 141 157" fill="none" stroke="${stripe}" stroke-width="6" stroke-linecap="round"/>
+            <!-- 옆으로 살짝 갸우뚱한 머리 -->
+            <g transform="translate(72, 118) rotate(-18) scale(0.86)">
+              ${cookieHead(expr === 'normal' ? 'happy' : expr, false, acc)}
             </g>
-            ${crownMarkup(level, 58, 62)}
           </g>
         </svg>
       `;
     }
 
     if (pose === 'jump') {
-      // 폴짝: 살구색 몸 + 등에 갈색 줄무늬 3개
+      // 감자처럼 통통 뛰어오르는 하찮은 폴짝!
       return `
         <svg viewBox="0 0 220 180" aria-hidden="true">
           <g class="cat-body-group">
-            <ellipse cx="110" cy="164" rx="42" ry="7" fill="rgba(60,47,37,0.16)"/>
-            <line x1="28" y1="74" x2="46" y2="74" stroke="${INK}" stroke-width="3" stroke-linecap="round" opacity="0.4"/>
-            <line x1="20" y1="90" x2="42" y2="90" stroke="${INK}" stroke-width="3" stroke-linecap="round" opacity="0.3"/>
-            <path class="cat-tail" d="M 152 88 Q 186 72 184 50" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>
-            <path class="cat-tail" d="M 152 88 Q 186 72 184 50" fill="none" stroke="${body}" stroke-width="8" stroke-linecap="round"/>
-            <ellipse cx="64" cy="112" rx="18" ry="8" transform="rotate(-24 64 112)" fill="${body}" stroke="${INK}" stroke-width="4"/>
-            <ellipse cx="152" cy="116" rx="18" ry="8" transform="rotate(28 152 116)" fill="${body}" stroke="${INK}" stroke-width="4"/>
-            <ellipse cx="112" cy="96" rx="44" ry="26" transform="rotate(-10 112 96)" fill="${body}" stroke="${INK}" stroke-width="4.5"/>
-            <!-- 등 갈색 줄무늬 3개 -->
-            <path d="M 102 74 Q 108 86 105 97" fill="none" stroke="${stripe}" stroke-width="6.5" stroke-linecap="round"/>
-            <path d="M 118 71 Q 124 83 121 95" fill="none" stroke="${stripe}" stroke-width="6.5" stroke-linecap="round"/>
-            <path d="M 134 72 Q 139 83 136 93" fill="none" stroke="${stripe}" stroke-width="6" stroke-linecap="round"/>
-            <g transform="translate(88, 66) rotate(-6) scale(0.88)">
-              ${cookieHead(cat, expr === 'normal' ? 'play' : expr)}
+            <ellipse cx="110" cy="166" rx="34" ry="6" fill="rgba(60,47,37,0.16)"/>
+            <path class="cat-tail" d="M 148 106 Q 178 96 178 76" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/>
+            <path class="cat-tail" d="M 148 106 Q 178 96 178 76" fill="none" stroke="${body}" stroke-width="7.5" stroke-linecap="round"/>
+            <!-- 짧고 귀엽게 뻗은 네 발 -->
+            <ellipse cx="82" cy="126" rx="10" ry="12" transform="rotate(24 82 126)" fill="${body}" stroke="${INK}" stroke-width="3.8"/>
+            <ellipse cx="136" cy="126" rx="10" ry="12" transform="rotate(-24 136 126)" fill="${body}" stroke="${INK}" stroke-width="3.8"/>
+            <!-- 통통한 동글 몸통 -->
+            <ellipse cx="110" cy="108" rx="40" ry="28" fill="${body}" stroke="${INK}" stroke-width="4.5"/>
+            <path d="M 144 96 Q 134 96 128 100" fill="none" stroke="${stripe}" stroke-width="6" stroke-linecap="round"/>
+            <path d="M 147 108 Q 136 108 130 112" fill="none" stroke="${stripe}" stroke-width="6" stroke-linecap="round"/>
+            <path d="M 143 120 Q 133 120 128 123" fill="none" stroke="${stripe}" stroke-width="5.5" stroke-linecap="round"/>
+            <g transform="translate(106, 70) rotate(-6) scale(0.92)">
+              ${cookieHead(expr === 'normal' ? 'play' : expr, false, acc)}
             </g>
-            ${crownMarkup(level, 84, 16)}
           </g>
         </svg>
       `;
     }
 
     if (pose === 'swat') {
-      // 앞발 펀치: 살구색 몸 + 옆/등 갈색 줄무늬 3개
+      // 짧은 솜방망이 앞발 톡! 드는 장난꾸러기 자세
       return `
         <svg viewBox="0 0 220 180" aria-hidden="true">
           <g class="cat-body-group">
-            <path class="cat-tail" d="M 64 134 Q 34 128 38 98" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>
-            <path class="cat-tail" d="M 64 134 Q 34 128 38 98" fill="none" stroke="${body}" stroke-width="8" stroke-linecap="round"/>
-            <path d="M 64 148 C 60 114 78 96 108 98 C 136 100 146 122 142 150 Z"
+            <path class="cat-tail" d="M 74 142 Q 46 138 48 112" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/>
+            <path class="cat-tail" d="M 74 142 Q 46 138 48 112" fill="none" stroke="${body}" stroke-width="7.5" stroke-linecap="round"/>
+            <!-- 동글한 몸 -->
+            <path d="M 68 152 C 62 124 78 98 110 98 C 140 98 154 124 148 152 C 144 164 72 164 68 152 Z"
               fill="${body}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
-            <!-- 옆/등 갈색 줄무늬 3개 -->
-            <path d="M 66 118 Q 76 118 82 122" fill="none" stroke="${stripe}" stroke-width="6" stroke-linecap="round"/>
-            <path d="M 64 130 Q 74 130 80 134" fill="none" stroke="${stripe}" stroke-width="6" stroke-linecap="round"/>
-            <path d="M 65 142 Q 74 142 80 145" fill="none" stroke="${stripe}" stroke-width="5.5" stroke-linecap="round"/>
-            <ellipse cx="86" cy="154" rx="13" ry="8" fill="${body}" stroke="${INK}" stroke-width="4"/>
-            <ellipse cx="122" cy="154" rx="13" ry="8" fill="${body}" stroke="${INK}" stroke-width="4"/>
-            <path d="M 134 114 L 186 86 C 194 82 198 94 190 99 L 138 128 Z"
+            <path d="M 72 124 Q 82 124 88 127" fill="none" stroke="${stripe}" stroke-width="6" stroke-linecap="round"/>
+            <path d="M 70 136 Q 80 136 86 139" fill="none" stroke="${stripe}" stroke-width="6" stroke-linecap="round"/>
+            <path d="M 74 148 Q 84 148 89 150" fill="none" stroke="${stripe}" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- 버티는 짧은 앞발 -->
+            <ellipse cx="94" cy="158" rx="12" ry="7.5" fill="${body}" stroke="${INK}" stroke-width="3.8"/>
+            <!-- 톡 치려고 든 짧은 솜방망이 -->
+            <path d="M 136 122 Q 160 104 176 92 C 184 86 192 98 182 106 L 144 134 Z"
               fill="${body}" stroke="${INK}" stroke-width="4.2" stroke-linejoin="round"/>
-            <g transform="translate(106, 76) rotate(7) scale(0.92)">
-              ${cookieHead(cat, expr === 'normal' ? 'ignore' : expr)}
+            <g transform="translate(110, 82) rotate(5) scale(1)">
+              ${cookieHead(expr === 'normal' ? 'ignore' : expr, false, acc)}
             </g>
-            ${crownMarkup(level, 110, 22)}
           </g>
         </svg>
       `;
     }
 
     if (pose === 'back') {
-      // 등돌림: 살구색 등판에 갈색 줄무늬 3개가 대놓고 선명하게!
+      // 동그란 주먹밥 뒤통수 + 살구색 등판에 갈색 줄무늬 3개 정중앙!
       return `
         <svg viewBox="0 0 220 180" aria-hidden="true">
           <g class="cat-body-group">
-            <path d="M 70 150 C 66 112 80 90 110 90 C 140 90 154 112 150 150 Z"
+            <path d="M 64 148 C 58 114 78 90 110 90 C 142 90 162 114 156 148 C 152 162 68 162 64 148 Z"
               fill="${body}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
-            <!-- 등 정중앙 갈색 줄무늬 3개 -->
-            <path d="M 88 108 Q 110 100 132 108" fill="none" stroke="${stripe}" stroke-width="8" stroke-linecap="round"/>
-            <path d="M 84 123 Q 110 115 136 123" fill="none" stroke="${stripe}" stroke-width="8.5" stroke-linecap="round"/>
-            <path d="M 86 138 Q 110 131 134 138" fill="none" stroke="${stripe}" stroke-width="8" stroke-linecap="round"/>
-            <path class="cat-tail" d="M 110 148 Q 148 156 154 128" fill="none" stroke="${INK}" stroke-width="15" stroke-linecap="round"/>
-            <path class="cat-tail" d="M 110 148 Q 148 156 154 128" fill="none" stroke="${body}" stroke-width="8.5" stroke-linecap="round"/>
-            <g transform="translate(110, 74) scale(0.96)">
-              <path d="M -46 8 C -49 -6 -43 -18 -36 -27 L -29 -39 C -27 -41 -22 -39 -15 -29 Q 0 -31 15 -28 L 28 -44 C 31 -46 35 -42 39 -26 C 46 -14 50 -2 47 10 C 44 22 22 30 -3 30 C -28 30 -44 21 -46 8 Z"
-                fill="${cat.topColor}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+            <path d="M 86 108 Q 110 100 134 108" fill="none" stroke="${stripe}" stroke-width="8.5" stroke-linecap="round"/>
+            <path d="M 82 124 Q 110 116 138 124" fill="none" stroke="${stripe}" stroke-width="8.5" stroke-linecap="round"/>
+            <path d="M 86 140 Q 110 133 134 140" fill="none" stroke="${stripe}" stroke-width="8" stroke-linecap="round"/>
+            <path class="cat-tail" d="M 110 149 Q 144 158 150 134" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>
+            <path class="cat-tail" d="M 110 149 Q 144 158 150 134" fill="none" stroke="${body}" stroke-width="8" stroke-linecap="round"/>
+            <g transform="translate(110, 76) scale(0.98)">
+              ${cookieHead('normal', false, acc, true)}
             </g>
-            <text x="156" y="54" font-family="Jua, sans-serif" font-size="24" fill="${INK}" opacity="0.6">…</text>
-            ${crownMarkup(level, 110, 22)}
+            <text x="158" y="56" font-family="Jua, sans-serif" font-size="24" fill="${INK}" opacity="0.6">…</text>
           </g>
         </svg>
       `;
     }
 
-    // 기본: sit (앉기) — 살구색 몸 + 옆구리(등)로 감기는 갈색 줄무늬 3개
+    // 기본: sit (동글납작 모찌 앉기)
     return `
       <svg viewBox="0 0 220 180" aria-hidden="true">
         <g class="cat-body-group">
-          <path class="cat-tail" d="M 142 140 Q 178 134 174 102 Q 172 90 162 96"
-            fill="none" stroke="${INK}" stroke-width="15" stroke-linecap="round"/>
-          <path class="cat-tail" d="M 142 140 Q 178 134 174 102 Q 172 90 162 96"
-            fill="none" stroke="${body}" stroke-width="8.5" stroke-linecap="round"/>
-          <ellipse cx="110" cy="134" rx="${42 + fat}" ry="${32 + fat * 0.6}" fill="${body}" stroke="${INK}" stroke-width="4.5"/>
-          <!-- 등/옆구리에서 넘어오는 갈색 줄무늬 3개 -->
-          <path d="M 146 119 Q 134 120 128 124" fill="none" stroke="${stripe}" stroke-width="6.5" stroke-linecap="round"/>
-          <path d="M 150 132 Q 137 132 130 136" fill="none" stroke="${stripe}" stroke-width="6.5" stroke-linecap="round"/>
-          <path d="M 147 145 Q 135 145 129 148" fill="none" stroke="${stripe}" stroke-width="6" stroke-linecap="round"/>
-          <ellipse cx="90" cy="156" rx="13" ry="8" fill="${body}" stroke="${INK}" stroke-width="4"/>
-          <ellipse cx="130" cy="156" rx="13" ry="8" fill="${body}" stroke="${INK}" stroke-width="4"/>
-          <g transform="translate(110, 78) scale(1.06)">
-            ${cookieHead(cat, expr)}
+          <path class="cat-tail" d="M 142 142 Q 172 138 172 114" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>
+          <path class="cat-tail" d="M 142 142 Q 172 138 172 114" fill="none" stroke="${body}" stroke-width="8" stroke-linecap="round"/>
+          <path d="M 68 152 C 62 124 78 96 110 96 C 142 96 158 124 152 152 C 148 164 72 164 68 152 Z"
+            fill="${body}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M 149 122 Q 137 122 130 126" fill="none" stroke="${stripe}" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M 152 135 Q 139 135 132 139" fill="none" stroke="${stripe}" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M 148 148 Q 136 147 130 150" fill="none" stroke="${stripe}" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="90" cy="158" rx="12" ry="7.5" fill="${body}" stroke="${INK}" stroke-width="3.8"/>
+          <ellipse cx="130" cy="158" rx="12" ry="7.5" fill="${body}" stroke="${INK}" stroke-width="3.8"/>
+          <g transform="translate(110, 82) scale(1.05)">
+            ${cookieHead(expr, false, acc)}
           </g>
-          ${crownMarkup(level, 110, 24)}
         </g>
       </svg>
     `;
@@ -607,11 +605,38 @@
     });
   }
 
+  function renderAccChips() {
+    el.accButtons.innerHTML = '';
+    ACCESSORIES.forEach((item) => {
+      const unlocked = state.level >= item.reqLevel;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `acc-chip${unlocked ? '' : ' locked'}`;
+      btn.dataset.acc = item.id;
+      btn.setAttribute('aria-pressed', String(state.accessory === item.id));
+      btn.textContent = unlocked ? item.label : `🔒${item.label} Lv.${item.reqLevel}`;
+      btn.addEventListener('click', () => {
+        if (!unlocked) {
+          showToast(`Lv.${item.reqLevel} 달성하면 [${item.label}] 해금돼요! 🍪`);
+          sfx('ignore');
+          return;
+        }
+        state.accessory = item.id;
+        saveState();
+        sfx('play');
+        spawnFX(['✨', '🎀'], 3);
+        setCatPose(state.pose);
+        renderAccChips();
+        showToast(item.id === 'none' ? '악세서리를 뺐어요!' : `[${item.label}] 장착 완료!`);
+      });
+      el.accButtons.appendChild(btn);
+    });
+  }
+
   function setCatPose(pose, { expr = 'normal', animClass, tempMs = 0 } = {}) {
-    const cat = getCat(state.catId);
     const meta = POSE_META[pose] || POSE_META.sit;
     state.pose = pose;
-    el.catStageSvg.innerHTML = buildCatSVG(cat, { pose, expr, level: state.level });
+    el.catStageSvg.innerHTML = buildCatSVG({ pose, expr, acc: state.accessory });
     el.catStageSvg.className = 'cat-svg-holder';
     const cls = animClass !== undefined ? animClass : meta.anim;
     if (cls) {
@@ -624,7 +649,7 @@
       animTimer = setTimeout(() => {
         el.catStageSvg.className = 'cat-svg-holder';
         const resetMeta = POSE_META[state.pose] || POSE_META.sit;
-        el.catStageSvg.innerHTML = buildCatSVG(cat, { pose: state.pose, expr: 'normal', level: state.level });
+        el.catStageSvg.innerHTML = buildCatSVG({ pose: state.pose, expr: 'normal', acc: state.accessory });
         if (resetMeta.anim) el.catStageSvg.classList.add(resetMeta.anim);
       }, tempMs);
     }
@@ -646,40 +671,24 @@
     if (state.exp >= 100) {
       state.exp -= 100;
       state.level += 1;
+      const unlockedAcc = ACCESSORIES.find((a) => a.reqLevel === state.level);
+      if (unlockedAcc) {
+        state.accessory = unlockedAcc.id;
+      }
       sfx('levelup');
-      spawnFX(['✨', '👑', '🐟', '🎉'], 6);
-      const stage = STAGES[state.level - 1];
-      showToast(`레벨 업! ${stage.title}`);
-      say('오호... 내 하찮음이 한 단계 진화했다.', `Lv.${state.level} 달성! ${stage.title}`);
+      spawnFX(['✨', '👑', '🎉', '🍪'], 6);
+      renderAccChips();
+      setCatPose(state.pose, { expr: 'happy', animClass: 'state-happy', tempMs: 1100 });
+      const msg = unlockedAcc
+        ? `레벨 업! Lv.${state.level} — [${unlockedAcc.label}] 해금 & 장착!`
+        : `레벨 업! Lv.${state.level}`;
+      showToast(msg);
+      say('오호... 내 야르함이 한 단계 진화했다!', msg);
     }
   }
 
-  function renderSelectionCards() {
-    el.catGrid.innerHTML = '';
-    CATS.forEach((cat) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'cat-card';
-      btn.setAttribute('aria-pressed', String(cat.id === selectedCatId));
-      btn.innerHTML = `
-        <div class="cat-card-svg">${buildCatSVG(cat, { staticPreview: true })}</div>
-        <span class="cat-card-name">${cat.name}</span>
-        <p class="cat-card-desc">${cat.tagline}</p>
-      `;
-      btn.addEventListener('click', () => {
-        selectedCatId = cat.id;
-        if (!el.catNameInput.value.trim()) {
-          el.catNameInput.placeholder = `예: ${cat.defaultNames[0]}, ${cat.defaultNames[1]}`;
-        }
-        renderSelectionCards();
-        sfx('meow');
-      });
-      el.catGrid.appendChild(btn);
-    });
-  }
-
   function renderStats() {
-    el.activeCatName.textContent = state.catName;
+    el.activeCatName.textContent = COOKIE.name;
     el.levelBadge.textContent = `Lv.${state.level}`;
     el.stageLabel.textContent = (STAGES[state.level - 1] || STAGES[0]).title;
 
@@ -703,7 +712,6 @@
     el.soundToggle.setAttribute('aria-pressed', String(state.soundOn));
   }
 
-  // --- 직접 조작 모드 관리 ---
   function clearMode() {
     activeMode = null;
     churuDragging = false;
@@ -734,17 +742,17 @@
       el.playScreen.hidden = false;
       el.speechBubble.textContent = state.lastQuote;
       el.activityLog.textContent = state.lastLog;
+      renderAccChips();
       setCatPose(state.pose || 'sit');
       renderStats();
     } else {
       el.selectScreen.hidden = false;
       el.playScreen.hidden = true;
-      selectedCatId = state.catId;
-      renderSelectionCards();
+      el.heroCookieSvg.innerHTML = buildCatSVG({ staticPreview: true });
     }
   }
 
-  // --- 1) 츄르 직접 끌어다 먹이기 ---
+  // --- 직접 조작 1) 츄르 끌어다 먹이기 ---
   function startFeedMode() {
     churuBites = 0;
     enterMode('feed', '츄르를 끌어 쿠키 입에 가져다 대세요! (0/3)');
@@ -762,7 +770,6 @@
     el.churuStick.style.left = `${x}px`;
     el.churuStick.style.top = `${y}px`;
 
-    // 쿠키 입 위치 대략 (중앙, 하단에서 약 112px 위)
     const mouthX = rect.width * 0.5;
     const mouthY = rect.height - 115;
     const dist = Math.hypot(x - mouthX, y - mouthY);
@@ -774,7 +781,7 @@
       state.full = clamp(state.full + 8, 0, 100);
       state.mood = clamp(state.mood + 4, 0, 100);
       state.derp = clamp(state.derp + 2, 0, 999);
-      gainExp(7);
+      gainExp(12);
       sfx('eat');
       spawnFX(['🐟', '😋', '✨'], 3, 50, 56);
       setCatPose('sit', { expr: 'eat', animClass: 'state-eat', tempMs: 420 });
@@ -783,7 +790,7 @@
       saveState();
 
       if (churuBites >= 3) {
-        say('음... 잘 먹었다! 한 개 더 뜯어와.', `${state.catName}이(가) 직접 받아먹은 츄르에 만족했습니다!`);
+        say('음... 잘 먹었다! 한 개 더 뜯어와.', '쿠키가 직접 받아먹은 츄르에 만족했습니다!');
         showToast('츄르 다 먹었다! 배부름 쑥쑥 🐟');
         clearMode();
       }
@@ -802,15 +809,10 @@
     moveChuru(e.clientX, e.clientY);
   });
 
-  el.churuStick.addEventListener('pointerup', () => {
-    churuDragging = false;
-  });
+  el.churuStick.addEventListener('pointerup', () => { churuDragging = false; });
+  el.churuStick.addEventListener('pointercancel', () => { churuDragging = false; });
 
-  el.churuStick.addEventListener('pointercancel', () => {
-    churuDragging = false;
-  });
-
-  // --- 2) 직접 손으로 쓰다듬기 (문지르기) ---
+  // --- 직접 조작 2) 배 문질러 쓰다듬기 ---
   function startPetMode() {
     petRubCount = 0;
     lastPetPos = null;
@@ -831,18 +833,16 @@
         state.mood = clamp(state.mood + 5, 0, 100);
         state.ignore = clamp(state.ignore - 3, 0, 100);
         state.derp = clamp(state.derp + 1, 0, 999);
-        gainExp(4);
+        gainExp(7);
         sfx('purr');
         const rect = el.roomStage.getBoundingClientRect();
-        const px = ((clientX - rect.left) / rect.width) * 100;
-        const py = ((clientY - rect.top) / rect.height) * 100;
-        spawnFX(['💗', '💕', '✨'], 2, px, py);
+        spawnFX(['💗', '💕', '✨'], 2, ((clientX - rect.left) / rect.width) * 100, ((clientY - rect.top) / rect.height) * 100);
         el.interactionText.textContent = `골골골... 더 문질러 주세요! (${petRubCount}/5)`;
         renderStats();
         saveState();
 
         if (petRubCount >= 5) {
-          say('골골골골... 합격이다 집사야!', `${state.catName}이(가) 손길을 맘껏 즐겼습니다!`);
+          say('골골골골... 합격이다 집사야!', '쿠키가 손길을 맘껏 즐겼습니다!');
           showToast('쓰다듬기 완료! 기분 최고 💗');
           clearMode();
         }
@@ -852,7 +852,7 @@
     }
   }
 
-  // --- 3) 직접 레이저 쏘기 (손가락 따라 이동) ---
+  // --- 직접 조작 3) 레이저 쏘기 ---
   function startLaserMode() {
     enterMode('laser', '방 안을 터치해 끌면 쿠키가 레이저를 쫓아가요!');
     setCatPose('jump', { expr: 'play', animClass: 'state-jump' });
@@ -869,8 +869,6 @@
     const y = clamp(clientY - rect.top, 44, rect.height - 26);
     el.laserDot.style.left = `${x}px`;
     el.laserDot.style.top = `${y}px`;
-
-    // 쿠키도 레이저 쪽으로 살짝 따라 이동!
     const offset = clamp((x - rect.width * 0.5) * 0.42, -72, 72);
     el.catButton.style.transform = `translateX(calc(-50% + ${offset}px))`;
 
@@ -880,7 +878,7 @@
       state.mood = clamp(state.mood + 3, 0, 100);
       state.full = clamp(state.full - 1, 10, 100);
       state.derp = clamp(state.derp + 2, 0, 999);
-      gainExp(3);
+      gainExp(5);
       sfx('play');
       renderStats();
       saveState();
@@ -914,7 +912,7 @@
     lastPetPos = null;
   });
 
-  // --- 4) 물컵 직접 톡톡 밀기 (3번 누르면 떨어짐!) ---
+  // --- 직접 조작 4) 물컵 3번 톡톡 밀기 ---
   function startCupMode() {
     if (cupBusy) return;
     cupNudges = 0;
@@ -949,7 +947,7 @@
       state.mood = clamp(state.mood + 16, 0, 100);
       state.derp = clamp(state.derp + 15, 0, 999);
       state.ignore = clamp(state.ignore + 8, 0, 100);
-      gainExp(24);
+      gainExp(28);
       sfx('cup');
       spawnFX(['💧', '💥', '😈'], 5, 78, 48);
       setCatPose('swat', { expr: 'ignore', animClass: 'state-swat', tempMs: 1100 });
@@ -976,10 +974,10 @@
     state.mood = clamp(state.mood + 10, 0, 100);
     state.full = clamp(state.full - 4, 0, 100);
     state.derp = clamp(state.derp + 6, 0, 999);
-    gainExp(15);
+    gainExp(18);
     sfx('purr');
     spawnFX(['💤', '🍞', '✨'], 3);
-    say('완벽한 식빵 굽는 중... 말 걸지 마라.', `${state.catName}이(가) 노릇한 식빵을 굽기 시작했습니다.`);
+    say('동그란 모닝빵 되는 중... 말 걸지 마.', '쿠키가 몸을 동그랗게 말고 식빵을 굽습니다.');
     setCatPose('loaf', { expr: 'sleep', animClass: 'state-sleep' });
     renderStats();
     saveState();
@@ -991,25 +989,24 @@
     if (ignored) {
       state.ignore = clamp(state.ignore + 14, 0, 100);
       state.derp = clamp(state.derp + 7, 0, 999);
-      gainExp(12);
+      gainExp(14);
       sfx('ignore');
       spawnFX(['💢', '…', '🙄'], 3);
-      say(`(${state.catName}: 들었지만 등 돌릴 거다.)`, '등 돌리고 무시당했습니다! 갈색 줄무늬 3개만 보입니다.');
+      say('(쿠키: 들었지만 등 돌릴 거다.)', '등 돌리고 무시당했습니다! 갈색 줄무늬 3개만 보입니다.');
       setCatPose('back', { animClass: 'state-back' });
     } else {
       state.mood = clamp(state.mood + 12, 0, 100);
       state.ignore = clamp(state.ignore - 10, 0, 100);
-      gainExp(16);
+      gainExp(18);
       sfx('meow');
       spawnFX(['🎵', '💗', '✨'], 3);
-      say('왜 불렀냐옹? (기지개 켜면서 대답함)', `기적적으로 ${state.catName}이(가) 대답했습니다!`);
+      say('왜 불렀냐옹? (기지개 켜면서 대답함)', '기적적으로 쿠키가 대답했습니다!');
       setCatPose('stretch', { expr: 'happy', animClass: 'state-stretch' });
     }
     renderStats();
     saveState();
   }
 
-  // --- 자세 칩 직접 클릭 ---
   el.poseButtons.addEventListener('click', (e) => {
     const chip = e.target.closest('.pose-chip');
     if (!chip) return;
@@ -1026,12 +1023,11 @@
     saveState();
   });
 
-  // --- 고양이 직접 터치 ---
   el.catButton.addEventListener('click', () => {
     if (activeMode) return;
     state.mood = clamp(state.mood + 6, 0, 100);
     state.derp = clamp(state.derp + 2, 0, 999);
-    gainExp(5);
+    gainExp(6);
     sfx('purr');
     spawnFX(['💗', '✨'], 2);
     setCatPose(state.pose, { expr: 'happy', animClass: 'state-happy', tempMs: 650 });
@@ -1045,18 +1041,17 @@
     showToast('놀기 완료!');
   });
 
-  // --- 공유 ---
   async function handleShare() {
     const shareUrl = location.href.startsWith('http')
       ? location.href
       : 'https://jamjamjal25-beep.github.io/fish/';
     const shareText = state.started
-      ? `나 지금 쓸데없는 고양이 [${state.catName}](Lv.${state.level}) 키우는 중! 벌써 물컵 ${state.cupsBroken}개 깼어... 너도 키워봐 🐾`
-      : '귀여운 쿠키와 친구들을 직접 만지고 놀아주는 쓸데없는 고양이 게임! 🐾';
+      ? `나 지금 [쿠키 키우기](Lv.${state.level}) 하는 중! 벌써 물컵 ${state.cupsBroken}개 깼어... 너도 키워봐 🍪`
+      : '살구색 몸에 등 갈색 줄무늬 3개가 매력인 쿠키 키우기! 같이 해볼래? 🍪';
 
     if (navigator.share) {
       try {
-        await navigator.share({ title: '쓸데없는 고양이 키우기', text: shareText, url: shareUrl });
+        await navigator.share({ title: '쿠키 키우기', text: shareText, url: shareUrl });
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
@@ -1065,34 +1060,22 @@
 
     try {
       await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
-      showToast('링크 복사 완료! 친구한테 붙여넣기 해줘 🐾');
+      showToast('링크 복사 완료! 친구한테 붙여넣기 해줘 🍪');
     } catch {
       showToast(`링크: ${shareUrl}`);
     }
   }
 
-  el.randomNameBtn.addEventListener('click', () => {
-    el.catNameInput.value = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
-    sfx('play');
-  });
-
   el.startBtn.addEventListener('click', () => {
-    const cat = getCat(selectedCatId);
-    const customName = el.catNameInput.value.trim();
     state = {
       ...DEFAULT_STATE,
       started: true,
-      catId: cat.id,
-      catName: customName || cat.name,
-      pose: 'sit',
       soundOn: state.soundOn,
-      lastQuote: `안녕 집사. 나는 ${customName || cat.name}. 밥부터 줘.`,
-      lastLog: `${customName || cat.name}이(가) 거실 한가운데를 차지했습니다.`,
     };
     saveState();
     sfx('meow');
     showScreen('play');
-    spawnFX(['✨', '🐾', '💗'], 5);
+    spawnFX(['✨', '🍪', '💗'], 5);
   });
 
   el.switchCatBtn.addEventListener('click', () => {
@@ -1103,9 +1086,8 @@
     const choice = el.switchDialog.returnValue;
     el.switchDialog.returnValue = '';
     if (choice === 'confirm') {
-      state.started = false;
+      state = { ...DEFAULT_STATE, soundOn: state.soundOn };
       saveState();
-      el.catNameInput.value = '';
       showScreen('select');
     }
   });
@@ -1152,7 +1134,6 @@
     saveState();
   }, 14000);
 
-  renderSelectionCards();
   renderStats();
   showScreen(state.started ? 'play' : 'select');
 })();
