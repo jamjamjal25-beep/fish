@@ -49,16 +49,21 @@ button,
 input {
   font-family: inherit;
   color: inherit;
+  touch-action: manipulation;
 }
 
 .app-shell {
   width: min(100%, 480px);
   margin: 0 auto;
   min-height: 100dvh;
-  padding: 14px 16px 28px;
+  padding:
+    max(12px, env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right))
+    max(22px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 
 /* 상단 바 */
@@ -505,16 +510,17 @@ input {
 .cat-button {
   position: absolute;
   left: 50%;
-  bottom: 24px;
+  bottom: 20px;
   transform: translateX(-50%);
-  width: 196px;
-  height: 182px;
+  width: 224px;
+  height: 192px;
   border: none;
   background: transparent;
   padding: 0;
   cursor: pointer;
   z-index: 3;
   outline-offset: 4px;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .cat-button:focus-visible {
@@ -564,11 +570,10 @@ input {
 }
 
 .cat-svg-holder.state-play .cat-body-group {
-  animation: catDash 0.4s ease-in-out 3;
+  animation: catDash 0.42s ease-in-out 3;
 }
 
 .cat-svg-holder.state-sleep .cat-body-group {
-  transform: scale(1.06, 0.84) translateY(8px);
   animation: catSleepBreathe 4s ease-in-out infinite;
 }
 
@@ -578,6 +583,37 @@ input {
 
 .cat-svg-holder.state-swat .cat-body-group {
   animation: catSwat 0.55s ease-in-out 1;
+}
+
+.cat-svg-holder.state-belly .cat-body-group {
+  animation: catWiggle 2.2s ease-in-out infinite;
+}
+
+.cat-svg-holder.state-stretch .cat-body-group {
+  animation: catStretch 2.6s ease-in-out infinite;
+}
+
+.cat-svg-holder.state-jump .cat-body-group {
+  animation: catJumpAir 0.8s ease-in-out infinite;
+}
+
+.cat-svg-holder.state-back .cat-body-group {
+  animation: catBreathe 3.6s ease-in-out infinite;
+}
+
+@keyframes catWiggle {
+  0%, 100% { transform: rotate(-2.5deg) translateY(0); }
+  50% { transform: rotate(2.5deg) translateY(-3px); }
+}
+
+@keyframes catStretch {
+  0%, 100% { transform: scaleX(1) scaleY(1); }
+  50% { transform: scaleX(1.06) scaleY(0.95); }
+}
+
+@keyframes catJumpAir {
+  0%, 100% { transform: translateY(0px) rotate(-3deg); }
+  50% { transform: translateY(-22px) rotate(3deg); }
 }
 
 @keyframes catBreathe {
@@ -691,9 +727,52 @@ input {
   }
 }
 
+/* 자세 바꾸기 바 (모바일 스와이프) */
+.pose-bar {
+  margin-top: 10px;
+}
+
+.pose-scroll {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px 2px 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pose-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.pose-chip {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--bg-card);
+  color: var(--ink-soft);
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(60, 47, 37, 0.08);
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+
+.pose-chip:active {
+  transform: scale(0.95);
+}
+
+.pose-chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fffaf2;
+  border-color: var(--ink);
+}
+
 /* 능력치 패널 */
 .stats-panel {
-  margin-top: 12px;
+  margin-top: 8px;
   background: var(--bg-card);
   border: 1.5px solid var(--line);
   border-radius: var(--radius-lg);
