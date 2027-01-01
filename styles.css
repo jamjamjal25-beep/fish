@@ -444,6 +444,17 @@ input {
   position: absolute;
   bottom: 10px;
   left: 16px;
+  width: 34px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  font-size: 1.75rem;
+  line-height: 1;
+  border-radius: 6px;
+  transform-origin: bottom left;
+}
+
+.cup-glass {
   width: 26px;
   height: 30px;
   border: 2.5px solid #96b9cf;
@@ -451,7 +462,7 @@ input {
   border-radius: 3px 3px 7px 7px;
   background: rgba(235, 248, 255, 0.65);
   overflow: hidden;
-  transform-origin: bottom left;
+  position: relative;
 }
 
 .cup-water {
