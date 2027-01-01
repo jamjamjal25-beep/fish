@@ -95,6 +95,7 @@
 
   const DEFAULT_STATE = {
     started: false,
+    place: 'living',
     pose: 'sit',
     accessory: 'none',
     level: 1,
@@ -104,6 +105,7 @@
     derp: 12,
     ignore: 35,
     cupsBroken: 0,
+    walkMeters: 0,
     soundOn: true,
     lastQuote: '집사야, 눈 마주쳤으니까 밥 줘.',
     lastLog: '쿠키가 거실 한가운데를 차지했습니다.',
@@ -124,6 +126,7 @@
   let lastPetPos = null;
   let laserDragging = false;
   let cupNudges = 0;
+  let cookStep = 0;
 
   const el = {
     selectScreen: document.getElementById('select-screen'),
@@ -135,6 +138,8 @@
     stageLabel: document.getElementById('stage-label'),
     switchCatBtn: document.getElementById('switch-cat-btn'),
     switchDialog: document.getElementById('switch-dialog'),
+    placeTabs: document.getElementById('place-tabs'),
+    placeActions: document.getElementById('place-actions'),
     roomStage: document.getElementById('room-stage'),
     catButton: document.getElementById('cat-button'),
     catStageSvg: document.getElementById('cat-stage-svg'),
@@ -245,51 +250,64 @@
       faceDetails = `${eyes}${mouth}`;
     }
 
-    // 악세서리 (머리에 자연스럽게 부착!)
+    // 업그레이드된 귀여운 악세서리 (새싹 잎 2개!)
     let accMarkup = '';
     if (acc === 'glasses' && !isBack) {
       accMarkup = `
         <g>
-          <rect x="-27" y="-4" width="21" height="14" rx="5" fill="#232024" stroke="${INK}" stroke-width="3"/>
-          <rect x="6" y="-4" width="21" height="14" rx="5" fill="#232024" stroke="${INK}" stroke-width="3"/>
-          <line x1="-6" y1="2" x2="6" y2="2" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>
-          <line x1="-22" y1="0" x2="-17" y2="0" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
-          <line x1="11" y1="0" x2="16" y2="0" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+          <rect x="-28" y="-5" width="22" height="15" rx="7" fill="#232024" stroke="${INK}" stroke-width="3"/>
+          <rect x="6" y="-5" width="22" height="15" rx="7" fill="#232024" stroke="${INK}" stroke-width="3"/>
+          <path d="M -6 2 Q 0 -2 6 2" fill="none" stroke="#f2be42" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M -23 0 L -16 -2" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity="0.72"/>
+          <path d="M 11 0 L 18 -2" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity="0.72"/>
         </g>
       `;
     } else if (acc === 'leaf') {
+      // 귀여운 양쪽 2장 새싹!
       accMarkup = `
         <g transform="translate(0, -30)">
-          <path d="M 0 2 Q 0 -10 2 -14" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
-          <path d="M 2 -14 Q 16 -22 20 -10 Q 10 -4 2 -14 Z" fill="#6fb068" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M 0 3 Q 0 -9 0 -13" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M 0 -12 C -12 -24 -24 -16 -18 -6 C -13 0 -4 -4 0 -12 Z" fill="#7ec86c" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M 0 -12 C 12 -24 24 -16 18 -6 C 13 0 4 -4 0 -12 Z" fill="#8fd678" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M -12 -11 Q -7 -12 -3 -12" fill="none" stroke="#4f8f41" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M 12 -11 Q 7 -12 3 -12" fill="none" stroke="#4f8f41" stroke-width="1.8" stroke-linecap="round"/>
         </g>
       `;
     } else if (acc === 'halo') {
       accMarkup = `
         <g transform="translate(0, -54)">
           <g class="cat-crown">
-            <ellipse cx="0" cy="0" rx="20" ry="6" fill="none" stroke="#f2be42" stroke-width="4.5"/>
-            <ellipse cx="0" cy="0" rx="20" ry="6" fill="none" stroke="#fff5c0" stroke-width="1.5"/>
+            <ellipse cx="0" cy="0" rx="22" ry="6.5" fill="none" stroke="#f7cf54" stroke-width="6.5" opacity="0.38"/>
+            <ellipse cx="0" cy="0" rx="20" ry="6" fill="none" stroke="#f2be42" stroke-width="4.2"/>
+            <ellipse cx="0" cy="0" rx="20" ry="6" fill="none" stroke="#fff7c8" stroke-width="1.6"/>
+            <text x="-27" y="-2" font-size="9" fill="#f7c948">✦</text>
+            <text x="20" y="6" font-size="8" fill="#f7c948">✦</text>
           </g>
         </g>
       `;
     } else if (acc === 'crown') {
       accMarkup = `
-        <g transform="translate(0, -48)">
+        <g transform="translate(0, -49)">
           <g class="cat-crown">
-            <path d="M -18 10 L -13 -10 L 0 2 L 13 -10 L 18 10 Z" fill="#f7c948" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-            <circle cx="-13" cy="-11" r="2.6" fill="#ff7676"/>
-            <circle cx="0" cy="0" r="2.6" fill="#70b5ff"/>
-            <circle cx="13" cy="-11" r="2.6" fill="#ff7676"/>
+            <path d="M -19 10 L -15 -9 L -7 2 L 0 -13 L 7 2 L 15 -9 L 19 10 Z" fill="#ffd154" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="-19" y="6" width="38" height="5" rx="2.5" fill="#f0b636" stroke="${INK}" stroke-width="2.4"/>
+            <circle cx="0" cy="1" r="2.8" fill="#ff6b7e"/>
+            <circle cx="-11" cy="3" r="2.1" fill="#6ab7ff"/>
+            <circle cx="11" cy="3" r="2.1" fill="#6ab7ff"/>
+            <text x="19" y="-8" font-size="9" fill="#f7c948">✦</text>
           </g>
         </g>
       `;
     } else if (acc === 'ribbon') {
       accMarkup = `
         <g transform="translate(0, 29)">
-          <path d="M 0 0 L -15 -8 C -18 0 -18 6 -15 9 Z" fill="#e85f6b" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>
-          <path d="M 0 0 L 15 -8 C 18 0 18 6 15 9 Z" fill="#e85f6b" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>
-          <circle cx="0" cy="0" r="5" fill="#ff8d96" stroke="${INK}" stroke-width="2.6"/>
+          <path d="M -2 2 L -9 14 L -1 12 Z" fill="#d94f5c" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M 2 2 L 9 14 L 1 12 Z" fill="#d94f5c" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M 0 0 C -12 -10 -20 -4 -17 6 C -14 12 -6 8 0 0 Z" fill="#ff7380" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M 0 0 C 12 -10 20 -4 17 6 C 14 12 6 8 0 0 Z" fill="#ff7380" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>
+          <circle cx="-11" cy="0" r="1.8" fill="#ffd4d8"/>
+          <circle cx="11" cy="0" r="1.8" fill="#ffd4d8"/>
+          <circle cx="0" cy="1" r="5" fill="#ff96a0" stroke="${INK}" stroke-width="2.6"/>
         </g>
       `;
     }
@@ -561,6 +579,45 @@
     osc.stop(now + 0.075);
   }
 
+  function playPurr(duration = 0.72) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // 진짜 고양이 골골송 느낌: 26Hz 진폭 변조(LFO) + 따뜻한 저음 허밍
+    const carrier = ctx.createOscillator();
+    carrier.type = 'sawtooth';
+    carrier.frequency.setValueAtTime(64, now);
+    carrier.frequency.linearRampToValueAtTime(56, now + duration);
+
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.setValueAtTime(175, now);
+
+    const lfo = ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(26, now);
+
+    const lfoDepth = ctx.createGain();
+    lfoDepth.gain.setValueAtTime(0.055, now);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.001, now);
+    env.gain.linearRampToValueAtTime(0.075, now + 0.12);
+    env.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    lfo.connect(lfoDepth);
+    lfoDepth.connect(env.gain);
+    carrier.connect(lowpass);
+    lowpass.connect(env);
+    env.connect(ctx.destination);
+
+    carrier.start(now);
+    lfo.start(now);
+    carrier.stop(now + duration + 0.04);
+    lfo.stop(now + duration + 0.04);
+  }
+
   function sfx(kind) {
     if (!state.soundOn) return;
     switch (kind) {
@@ -569,12 +626,23 @@
         playTone(760, 460, 0.2, 'triangle', 0.06, 0.12);
         break;
       case 'purr':
-        playTone(115, 130, 0.16, 'sine', 0.055);
-        playTone(125, 105, 0.18, 'sine', 0.045, 0.14);
+        playPurr(0.75);
         break;
       case 'eat':
+        // 먹방 ASMR 느낌 쩝-쩝-챱-쩝!
         playSmack(0, 1.0);
-        playSmack(0.12, 1.12);
+        playSmack(0.11, 1.15);
+        playSmack(0.22, 0.94);
+        playSmack(0.34, 1.08);
+        break;
+      case 'cook':
+        playTone(420, 620, 0.08, 'sine', 0.05, 0);
+        playTone(520, 740, 0.08, 'sine', 0.04, 0.1);
+        playTone(380, 560, 0.09, 'triangle', 0.045, 0.2);
+        break;
+      case 'walk':
+        playTone(190, 110, 0.06, 'triangle', 0.05, 0);
+        playTone(210, 120, 0.06, 'triangle', 0.045, 0.11);
         break;
       case 'play':
         playTone(520, 880, 0.1, 'sine', 0.05);
@@ -759,6 +827,7 @@
     el.tableCup.classList.remove('ready-nudge', 'nudge-1', 'nudge-2');
     el.laserDot.classList.remove('live');
     el.catButton.style.transform = 'translateX(-50%)';
+    el.catButton.classList.remove('on-sofa', 'on-tower');
     cupNudges = 0;
   }
 
@@ -777,6 +846,12 @@
       el.playScreen.hidden = false;
       el.speechBubble.textContent = state.lastQuote;
       el.activityLog.textContent = state.lastLog;
+      const curPlace = state.place || 'living';
+      el.roomStage.dataset.place = curPlace;
+      el.placeTabs.querySelectorAll('.place-tab').forEach((tab) => {
+        tab.setAttribute('aria-pressed', String(tab.dataset.place === curPlace));
+      });
+      renderPlaceActions();
       renderAccChips();
       renderShelfItem();
       setCatPose(state.pose || 'sit');
@@ -1061,6 +1136,161 @@
     saveState();
   }
 
+  // --- 장소별 기능: 거실(소파/캣타워), 주방(요리), 밖(산책) ---
+  const KITCHEN_DISHES = ['참치죽', '연어 수프', '고등어 구이', '닭가슴살 볼'];
+  const WALK_EVENTS = [
+    { fx: ['🦋', '✨'], quote: '우와 나비다!! 잡는다!!', log: '나비를 쫓다가 3미터 만에 지쳤습니다.' },
+    { fx: ['☀️', '💛'], quote: '햇살 딱 좋다... 누워야겠다.', log: '따뜻한 햇빛 아래서 잠깐 광합성했습니다.' },
+    { fx: ['🌼', '💨'], quote: '민들레 씨앗이 내 코에 붙었다!', log: '꽃향기를 맡고 재채기를 했습니다.' },
+    { fx: ['🐈', '✨'], quote: '동네 고양이랑 눈싸움해서 이겼다.', log: '당당하게 10m 더 걸었습니다.' },
+    { fx: ['🍃', '🐾'], quote: '바스락... 이 나뭇잎 마음에 든다.', log: '바람 부는 산책길을 신나게 걸었습니다.' },
+  ];
+
+  function resetCatSpot() {
+    el.catButton.classList.remove('on-sofa', 'on-tower');
+  }
+
+  function renderPlaceActions() {
+    const place = state.place || 'living';
+    el.placeActions.innerHTML = '';
+
+    if (place === 'living') {
+      const sofaBtn = document.createElement('button');
+      sofaBtn.type = 'button';
+      sofaBtn.className = 'place-action-btn';
+      sofaBtn.textContent = '🛋️ 소파에서 쉬기';
+      sofaBtn.addEventListener('click', actSofa);
+
+      const towerBtn = document.createElement('button');
+      towerBtn.type = 'button';
+      towerBtn.className = 'place-action-btn';
+      towerBtn.textContent = '🪵 캣타워 오르기';
+      towerBtn.addEventListener('click', actTower);
+
+      el.placeActions.append(sofaBtn, towerBtn);
+    } else if (place === 'kitchen') {
+      const cookBtn = document.createElement('button');
+      cookBtn.type = 'button';
+      cookBtn.className = 'place-action-btn';
+      const labels = ['🔪 재료 썰기 (1/3)', '🍲 보글보글 끓이기 (2/3)', '🍽️ 완성! 먹이기 (3/3)'];
+      cookBtn.textContent = labels[cookStep] || '🍳 쿠키 요리하기';
+      cookBtn.addEventListener('click', actCook);
+      el.placeActions.appendChild(cookBtn);
+    } else {
+      const walkBtn = document.createElement('button');
+      walkBtn.type = 'button';
+      walkBtn.className = 'place-action-btn';
+      walkBtn.textContent = `🐾 산책 나가기 (+10m · 누적 ${state.walkMeters || 0}m)`;
+      walkBtn.addEventListener('click', actWalk);
+      el.placeActions.appendChild(walkBtn);
+    }
+  }
+
+  function setPlace(place) {
+    clearMode();
+    resetCatSpot();
+    state.place = place;
+    cookStep = 0;
+    el.roomStage.dataset.place = place;
+    el.placeTabs.querySelectorAll('.place-tab').forEach((tab) => {
+      tab.setAttribute('aria-pressed', String(tab.dataset.place === place));
+    });
+    renderPlaceActions();
+    saveState();
+
+    if (place === 'living') {
+      say('역시 집이 최고야. 소파랑 캣타워 다 내 거.', '거실로 이동했습니다.');
+    } else if (place === 'kitchen') {
+      say('오... 주방이다! 맛있는 거 만들어줘!', '주방으로 이동했습니다. 쿠키 요리를 해보세요!');
+    } else {
+      say('바람 냄새 좋다!! 산책 가자!', '밖으로 나왔습니다. 함께 걸어보세요!');
+    }
+  }
+
+  function actSofa() {
+    clearMode();
+    resetCatSpot();
+    el.catButton.classList.add('on-sofa');
+    state.mood = clamp(state.mood + 12, 0, 100);
+    state.derp = clamp(state.derp + 5, 0, 999);
+    gainExp(14);
+    sfx('purr');
+    spawnFX(['💤', '💗', '✨'], 3, 28, 56);
+    setCatPose('loaf', { expr: 'sleep', animClass: 'state-sleep' });
+    say('소파 푹신해... 이제 여기 내 지정석.', '쿠키가 소파 위에서 골골거리며 쉽니다.');
+    renderStats();
+    saveState();
+  }
+
+  function actTower() {
+    clearMode();
+    resetCatSpot();
+    el.catButton.classList.add('on-tower');
+    state.mood = clamp(state.mood + 14, 0, 100);
+    state.ignore = clamp(state.ignore + 8, 0, 100);
+    state.derp = clamp(state.derp + 7, 0, 999);
+    gainExp(18);
+    sfx('play');
+    spawnFX(['👑', '✨', '🐾'], 3, 82, 34);
+    setCatPose('sit', { expr: 'ignore', animClass: 'state-happy', tempMs: 700 });
+    say('높으니까 집사가 개미만 하네. 크크.', '쿠키가 캣타워 꼭대기에 올라갔습니다!');
+    renderStats();
+    saveState();
+  }
+
+  function actCook() {
+    if (cookStep === 0) {
+      cookStep = 1;
+      sfx('nudge');
+      spawnFX(['🥕', '🐟', '✨'], 3, 74, 58);
+      say('오! 도마 소리 들린다! 기대된다!', '재료를 챱챱 썰고 있습니다! (1/3)');
+    } else if (cookStep === 1) {
+      cookStep = 2;
+      sfx('cook');
+      spawnFX(['♨️', '🫧', '✨'], 4, 74, 52);
+      setCatPose('sit', { expr: 'play', animClass: 'state-happy', tempMs: 650 });
+      say('냄새 미쳤다... 빨리 줘라!!', '보글보글 맛있는 냄새가 퍼집니다! (2/3)');
+    } else {
+      cookStep = 0;
+      const dish = KITCHEN_DISHES[Math.floor(Math.random() * KITCHEN_DISHES.length)];
+      state.full = clamp(state.full + 30, 0, 100);
+      state.mood = clamp(state.mood + 18, 0, 100);
+      state.derp = clamp(state.derp + 6, 0, 999);
+      gainExp(30);
+      sfx('eat');
+      spawnFX(['🍽️', '💗', '😋', '✨'], 5, 52, 54);
+      setCatPose('sit', { expr: 'eat', animClass: 'state-eat', tempMs: 1100 });
+      say(`이 [${dish}] 맛집이네!! 쩝쩝!`, `[${dish}] 완성! 쿠키가 폭풍 먹방했습니다!`);
+      showToast(`🍳 [${dish}] 요리 성공! 배부름 +30`);
+    }
+    renderPlaceActions();
+    renderStats();
+    saveState();
+  }
+
+  function actWalk() {
+    state.walkMeters = (state.walkMeters || 0) + 10;
+    state.mood = clamp(state.mood + 14, 0, 100);
+    state.full = clamp(state.full - 4, 10, 100);
+    state.ignore = clamp(state.ignore - 5, 0, 100);
+    state.derp = clamp(state.derp + 5, 0, 999);
+    gainExp(18);
+    sfx('walk');
+    const ev = WALK_EVENTS[Math.floor(Math.random() * WALK_EVENTS.length)];
+    spawnFX(ev.fx, 4);
+    setCatPose('jump', { expr: 'play', animClass: 'state-jump' });
+    say(ev.quote, `${ev.log} (누적 산책 ${state.walkMeters}m)`);
+    renderPlaceActions();
+    renderStats();
+    saveState();
+  }
+
+  el.placeTabs.addEventListener('click', (e) => {
+    const tab = e.target.closest('.place-tab');
+    if (!tab) return;
+    setPlace(tab.dataset.place);
+  });
+
   el.poseButtons.addEventListener('click', (e) => {
     const chip = e.target.closest('.pose-chip');
     if (!chip) return;
@@ -1071,7 +1301,7 @@
     state.derp = clamp(state.derp + 2, 0, 999);
     setCatPose(pose);
     say(meta.quote, meta.log);
-    sfx(pose === 'back' ? 'ignore' : pose === 'jump' ? 'play' : 'meow');
+    sfx(pose === 'back' ? 'ignore' : pose === 'loaf' ? 'purr' : pose === 'jump' ? 'play' : 'meow');
     spawnFX(['✨', '🐾'], 2);
     renderStats();
     saveState();

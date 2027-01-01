@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <div class="app-shell">
@@ -64,14 +64,54 @@
         <button id="switch-cat-btn" class="text-btn" type="button">처음으로</button>
       </section>
 
-      <!-- 거실 무대 -->
-      <section class="room-stage" id="room-stage" aria-label="쿠키의 방">
+      <!-- 장소 바꾸기 바 -->
+      <nav class="place-tabs" id="place-tabs" aria-label="장소 선택">
+        <button type="button" class="place-tab" data-place="living" aria-pressed="true">🛋️ 거실</button>
+        <button type="button" class="place-tab" data-place="kitchen" aria-pressed="false">🍳 주방</button>
+        <button type="button" class="place-tab" data-place="outside" aria-pressed="false">🌳 밖</button>
+      </nav>
+
+      <!-- 거실 / 주방 / 밖 무대 -->
+      <section class="room-stage" id="room-stage" data-place="living" aria-label="쿠키의 공간">
         <div class="window-light" aria-hidden="true"></div>
-        <div class="shelf-cup-wrap" aria-hidden="true">
-          <div class="shelf"></div>
-          <div class="cup" id="table-cup">
-            <div class="cup-water"></div>
+
+        <!-- 거실 소품: 소파 & 캣타워 & 선반 물건 -->
+        <div class="prop-living" aria-hidden="true">
+          <div class="sofa-prop">
+            <div class="sofa-back"></div>
+            <div class="sofa-seat"></div>
           </div>
+          <div class="tower-prop">
+            <div class="tower-top"></div>
+            <div class="tower-post"></div>
+            <div class="tower-mid"></div>
+            <div class="tower-base"></div>
+          </div>
+          <div class="shelf-cup-wrap">
+            <div class="shelf"></div>
+            <div class="cup" id="table-cup">
+              <div class="cup-glass"><div class="cup-water"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 주방 소품: 타일 & 가스레인지 & 냄비 -->
+        <div class="prop-kitchen" aria-hidden="true">
+          <div class="kitchen-counter"></div>
+          <div class="kitchen-pot">
+            <div class="pot-lid"></div>
+            <div class="pot-body"></div>
+          </div>
+        </div>
+
+        <!-- 밖 소품: 구름 & 꽃 & 산책길 -->
+        <div class="prop-outside" aria-hidden="true">
+          <div class="cloud cloud-1"></div>
+          <div class="cloud cloud-2"></div>
+          <div class="sun-disc"></div>
+          <div class="flower f1">🌼</div>
+          <div class="flower f2">🌷</div>
+          <div class="flower f3">🌸</div>
         </div>
 
         <!-- 말풍선 -->
@@ -91,7 +131,7 @@
         </button>
 
         <!-- 직접 만져서 미는 물컵 터치 영역 -->
-        <button id="cup-hit" class="cup-hit" type="button" aria-label="물컵 톡톡 밀기" hidden></button>
+        <button id="cup-hit" class="cup-hit" type="button" aria-label="물건 톡톡 밀기" hidden></button>
 
         <!-- 직접 끌어다 먹이는 츄르 -->
         <div id="churu-stick" class="churu-stick" role="slider" aria-label="쿠키 입으로 츄르 끌어다 주기" tabindex="0" hidden>
@@ -106,6 +146,11 @@
 
         <div class="rug" aria-hidden="true"></div>
       </section>
+
+      <!-- 장소별 특별 활동 버튼 -->
+      <div class="place-actions" id="place-actions" aria-label="장소 활동">
+        <!-- JS가 장소에 맞는 버튼 렌더링 -->
+      </div>
 
       <!-- 자세 바꾸기 바 -->
       <section class="pose-bar" aria-label="쿠키 자세 바꾸기">
@@ -217,6 +262,6 @@
   <!-- 토스트 알림 -->
   <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
