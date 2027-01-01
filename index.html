@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>쓸데없는 고양이 키우기</title>
+  <meta name="description" content="고양이를 골라서 아무짝에도 쓸모없지만 너무 귀여운 일상을 함께 보내는 방구석 고양이 키우기 게임.">
+  <meta property="og:title" content="쓸데없는 고양이 키우기">
+  <meta property="og:description" content="밥 주고, 쓰다듬고, 무시당하고, 물컵 밀어뜨리는 하찮은 냥이 키우기 게임!">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 상단 바 -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">🐾</span>
+        <span class="brand-name">쓸데없는 냥이</span>
+      </div>
+      <div class="top-actions">
+        <button id="sound-toggle" class="icon-btn" type="button" aria-label="효과음 켜기/끄기" aria-pressed="true" title="효과음">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+        </button>
+        <button id="share-btn" class="pill-btn" type="button">
+          <span aria-hidden="true">🔗</span> 친구에게 공유
+        </button>
+      </div>
+    </header>
+
+    <!-- 화면 1: 고양이 선택 -->
+    <main id="select-screen" class="screen">
+      <section class="intro">
+        <h1>오늘부터 모실<br>주인님을 골라주세요</h1>
+        <p class="subtitle">효과는 전혀 없지만, 보고 있으면 시간이 사라집니다.</p>
+      </section>
+
+      <section class="cat-grid" aria-label="고양이 선택 목록">
+        <!-- JS가 카드 4장을 렌더링 -->
+      </section>
+
+      <section class="name-picker" aria-label="고양이 이름 입력">
+        <label for="cat-name-input" class="name-label">이름 지어주기</label>
+        <div class="name-row">
+          <input
+            id="cat-name-input"
+            type="text"
+            maxlength="12"
+            placeholder="예: 감자, 춘식, 대왕님"
+            autocomplete="off"
+          >
+          <button id="random-name-btn" class="secondary-btn" type="button" title="랜덤 이름">🎲</button>
+        </div>
+        <button id="start-btn" class="primary-btn" type="button">이 고양이 모시기</button>
+      </section>
+    </main>
+
+    <!-- 화면 2: 고양이 키우기 -->
+    <main id="play-screen" class="screen" hidden>
+      <!-- 프로필 헤더 -->
+      <section class="cat-header" aria-label="고양이 정보">
+        <div class="cat-title-wrap">
+          <div class="cat-name-line">
+            <h1 id="active-cat-name">치즈</h1>
+            <span id="level-badge" class="level-badge">Lv.1</span>
+          </div>
+          <p id="stage-label" class="stage-label">아기 냥이</p>
+        </div>
+        <button id="switch-cat-btn" class="text-btn" type="button">다시 고르기</button>
+      </section>
+
+      <!-- 거실 무대 -->
+      <section class="room-stage" id="room-stage" aria-label="고양이 방">
+        <div class="window-light" aria-hidden="true"></div>
+        <div class="shelf-cup-wrap" aria-hidden="true">
+          <div class="shelf"></div>
+          <div class="cup" id="table-cup">
+            <div class="cup-water"></div>
+          </div>
+        </div>
+
+        <!-- 말풍선 -->
+        <div id="speech-bubble" class="speech-bubble" aria-live="polite">
+          집사야, 눈 마주쳤으니까 밥 줘.
+        </div>
+
+        <!-- 레이저 포인트 -->
+        <div id="laser-dot" class="laser-dot" aria-hidden="true"></div>
+
+        <!-- 파티클 레이어 -->
+        <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+        <!-- 클릭 가능한 고양이 SVG -->
+        <button id="cat-button" class="cat-button" type="button" aria-label="고양이 쓰다듬기">
+          <span id="cat-stage-svg" class="cat-svg-holder"></span>
+        </button>
+
+        <div class="rug" aria-hidden="true"></div>
+      </section>
+
+      <!-- 쓸데없는 능력치 -->
+      <section class="stats-panel" aria-label="고양이 상태">
+        <div class="stat-item">
+          <div class="stat-head">
+            <span>배부름</span>
+            <strong id="stat-full-val">75%</strong>
+          </div>
+          <div class="meter"><div id="stat-full-bar" class="meter-fill fill-full"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-head">
+            <span>기분</span>
+            <strong id="stat-mood-val">70%</strong>
+          </div>
+          <div class="meter"><div id="stat-mood-bar" class="meter-fill fill-mood"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-head">
+            <span>하찮음</span>
+            <strong id="stat-derp-val">12</strong>
+          </div>
+          <div class="meter"><div id="stat-derp-bar" class="meter-fill fill-derp"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-head">
+            <span>집사 무시력</span>
+            <strong id="stat-ignore-val">35%</strong>
+          </div>
+          <div class="meter"><div id="stat-ignore-bar" class="meter-fill fill-ignore"></div></div>
+        </div>
+      </section>
+
+      <!-- 경험치 / 쓸모없음 기록 -->
+      <div class="exp-strip">
+        <div class="exp-row">
+          <span>성장도 <strong id="exp-text">0 / 100</strong></span>
+          <span class="cup-counter">깨뜨린 물컵 <strong id="cup-count">0</strong>개</span>
+        </div>
+        <div class="meter meter-thin"><div id="exp-bar" class="meter-fill fill-exp"></div></div>
+      </div>
+
+      <!-- 액션 버튼들 -->
+      <section class="actions-grid" aria-label="고양이와 놀기">
+        <button id="btn-feed" class="action-btn" type="button">
+          <span class="action-emoji" aria-hidden="true">🐟</span>
+          <span class="action-title">츄르 주기</span>
+        </button>
+        <button id="btn-pet" class="action-btn" type="button">
+          <span class="action-emoji" aria-hidden="true">🤲</span>
+          <span class="action-title">쓰다듬기</span>
+        </button>
+        <button id="btn-play" class="action-btn" type="button">
+          <span class="action-emoji" aria-hidden="true">🔴</span>
+          <span class="action-title">레이저 쏘기</span>
+        </button>
+        <button id="btn-sleep" class="action-btn" type="button">
+          <span class="action-emoji" aria-hidden="true">🍞</span>
+          <span class="action-title">식빵 굽기</span>
+        </button>
+        <button id="btn-call" class="action-btn" type="button">
+          <span class="action-emoji" aria-hidden="true">📣</span>
+          <span class="action-title">이름 부르기</span>
+        </button>
+        <button id="btn-cup" class="action-btn action-useless" type="button">
+          <span class="action-emoji" aria-hidden="true">🥛</span>
+          <span class="action-title">물컵 밀기</span>
+        </button>
+      </section>
+
+      <!-- 최근 활동 한 줄 로그 -->
+      <p id="activity-log" class="activity-log" aria-live="polite">
+        아무것도 안 했는데도 이미 귀여움이 초과되었습니다.
+      </p>
+    </main>
+  </div>
+
+  <!-- 고양이 변경 확인 모달 (native <dialog>) -->
+  <dialog id="switch-dialog" aria-labelledby="switch-dialog-title">
+    <h1 id="switch-dialog-title">다른 주인님을 모실까요?</h1>
+    <p class="dialog-body">지금 키우던 고양이와의 쓸데없는 추억과 물컵 기록이 사라집니다.</p>
+    <form method="dialog" class="dialog-actions">
+      <button value="cancel" class="secondary-btn" autofocus>계속 키우기</button>
+      <button value="confirm" class="danger-btn">새로 고르기</button>
+    </form>
+  </dialog>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
