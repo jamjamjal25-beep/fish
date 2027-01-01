@@ -229,51 +229,51 @@
   }
 
   // --- 쿠키 손그림 머리 SVG ---
-  // 눈이 갈색 머리 무늬(hoodShape) 안에 또렷하게 올라가도록 경계선을 아래로, 눈을 위로 배치!
+  // 원본 쿠키_그림.png 비율: 눈이 갈색 무늬 경계선(시작하는 선) 위에 살짝 걸치듯 얹혀있음!
   function cookieHead(cat, expr = 'normal', staticPreview = false) {
     const headShape = `M -46 8 C -49 -6 -43 -18 -36 -27 L -29 -39 C -27 -41 -22 -39 -15 -29 Q 0 -31 15 -28 L 28 -44 C 31 -46 35 -42 39 -26 C 46 -14 50 -2 47 10 C 44 22 22 30 -3 30 C -28 30 -44 21 -46 8 Z`;
-    // 무늬(갈색 두건) 경계가 눈(y = -1) 아래쪽으로 충분히 내려오고, 중앙만 ^ 로 살짝 올라옴
-    const hoodShape = `M -46 9 C -49 -6 -43 -18 -36 -27 L -29 -39 C -27 -41 -22 -39 -15 -29 Q 0 -31 15 -28 L 28 -44 C 31 -46 35 -42 39 -26 C 46 -14 50 -2 47 10 Q 26 15 11 10 Q 4 7 0 0 Q -4 7 -11 10 Q -26 15 -46 9 Z`;
+    // 무늬 경계선이 중앙 ^ (-4) 에서 양옆 눈 아래쪽 (x=±15에서 y≈7) 을 정확히 통과해 양 볼로 이어짐
+    const hoodShape = `M -46 8 C -49 -6 -43 -18 -36 -27 L -29 -39 C -27 -41 -22 -39 -15 -29 Q 0 -31 15 -28 L 28 -44 C 31 -46 35 -42 39 -26 C 46 -14 50 -2 47 10 Q 32 10 17 7 Q 6 3 0 -4 Q -6 3 -17 7 Q -32 10 -46 8 Z`;
 
     let eyes = '';
     if (expr === 'happy') {
       eyes = `
-        <path d="M -22 -1 Q -15 -9 -8 -1" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/>
-        <path d="M 8 -1 Q 15 -9 22 -1" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M -22 5 Q -15 -3 -8 5" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M 8 5 Q 15 -3 22 5" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/>
       `;
     } else if (expr === 'sleep') {
       eyes = `
-        <path d="M -22 -2 Q -15 4 -8 -2" fill="none" stroke="${INK}" stroke-width="3.8" stroke-linecap="round"/>
-        <path d="M 8 -2 Q 15 4 22 -2" fill="none" stroke="${INK}" stroke-width="3.8" stroke-linecap="round"/>
+        <path d="M -22 5 Q -15 11 -8 5" fill="none" stroke="${INK}" stroke-width="3.8" stroke-linecap="round"/>
+        <path d="M 8 5 Q 15 11 22 5" fill="none" stroke="${INK}" stroke-width="3.8" stroke-linecap="round"/>
       `;
     } else if (expr === 'ignore') {
       eyes = `
-        <line x1="-22" y1="-4" x2="-9" y2="-1" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
-        <ellipse cx="-16" cy="0" rx="3.2" ry="4" fill="${INK}"/>
-        <line x1="9" y1="-1" x2="22" y2="-4" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
-        <ellipse cx="14" cy="0" rx="3.2" ry="4" fill="${INK}"/>
+        <line x1="-22" y1="1" x2="-9" y2="4" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="-16" cy="5.5" rx="3.2" ry="4" fill="${INK}"/>
+        <line x1="9" y1="4" x2="22" y2="1" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="14" cy="5.5" rx="3.2" ry="4" fill="${INK}"/>
       `;
     } else if (expr === 'play' || expr === 'eat') {
       eyes = `
-        <ellipse cx="-15" cy="-2" rx="5" ry="6.8" fill="${cat.eyeColor}"/>
-        <circle cx="-13.5" cy="-4.5" r="2" fill="#fff"/>
-        <ellipse cx="15" cy="-2" rx="5" ry="6.8" fill="${cat.eyeColor}"/>
-        <circle cx="16.5" cy="-4.5" r="2" fill="#fff"/>
+        <ellipse cx="-15" cy="4" rx="5" ry="6.8" fill="${cat.eyeColor}"/>
+        <circle cx="-13.5" cy="1.5" r="2" fill="#fff"/>
+        <ellipse cx="15" cy="4" rx="5" ry="6.8" fill="${cat.eyeColor}"/>
+        <circle cx="16.5" cy="1.5" r="2" fill="#fff"/>
       `;
     } else {
-      // 무늬 위에 또렷하게 올라간 까만 세로 점눈 + 중앙 고정 깜빡임
+      // 원본처럼 갈색 무늬 경계선에 딱 얹혀있는 까만 세로 점눈
       eyes = `
         <g class="${staticPreview ? '' : 'cat-eyes-open'}">
-          <ellipse cx="-15" cy="-2" rx="4.2" ry="6" fill="${cat.eyeColor}"/>
-          <ellipse cx="15" cy="-2" rx="4.2" ry="6" fill="${cat.eyeColor}"/>
+          <ellipse cx="-15" cy="4" rx="4.4" ry="6.4" fill="${cat.eyeColor}"/>
+          <ellipse cx="15" cy="4" rx="4.4" ry="6.4" fill="${cat.eyeColor}"/>
         </g>
       `;
     }
 
     const mouth =
       expr === 'eat'
-        ? `<ellipse cx="0" cy="15" rx="6" ry="6.6" fill="#e07474" stroke="${INK}" stroke-width="3.2"/>`
-        : `<path d="M -8 13 C -9 18 -3 20 0 14 C 3 20 9 18 8 12" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+        ? `<ellipse cx="0" cy="14.5" rx="5.8" ry="6.4" fill="#e07474" stroke="${INK}" stroke-width="3.2"/>`
+        : `<path d="M -8 12 C -9 17 -3 19 0 13 C 3 19 9 17 8 11" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
 
     return `
       <path d="${headShape}" fill="${cat.creamColor}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
