@@ -1604,6 +1604,148 @@ dialog h1 {
   100% { transform: translate(0, 0) rotate(0deg); }
 }
 
+/* 직접 끌어당겨 노는 장난감 */
+.toy-item {
+  position: absolute;
+  left: 66%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  z-index: 9;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(255, 252, 247, 0.88);
+  border: 2.5px solid #121010;
+  box-shadow: 0 6px 14px rgba(60, 47, 37, 0.24);
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.toy-item[hidden] {
+  display: none;
+}
+
+.toy-item:active {
+  cursor: grabbing;
+  transform: translate(-50%, -50%) scale(1.1);
+}
+
+.skill-chip,
+.toy-chip {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--bg-card);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(60, 47, 37, 0.08);
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+}
+
+.skill-chip:active,
+.toy-chip:active {
+  transform: scale(0.95);
+}
+
+.skill-chip.locked {
+  opacity: 0.56;
+  background: #f2eadf;
+  color: var(--ink-soft);
+  border-style: dashed;
+}
+
+.toy-chip {
+  background: #fff8ee;
+  border-color: #e4cca8;
+}
+
+.recipe-scroll {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  width: 100%;
+  padding: 2px 2px 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.recipe-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.recipe-btn {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #dec6ab;
+  background: #fff8ee;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #dbc2a3;
+  white-space: nowrap;
+}
+
+.recipe-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* 레벨업 기술 애니메이션 */
+.cat-svg-holder.state-knead .cat-body-group {
+  animation: catKnead 0.38s ease-in-out 4;
+}
+
+.cat-svg-holder.state-roll .cat-body-group {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: catRoll 0.9s cubic-bezier(0.42, 0, 0.58, 1) 1;
+}
+
+.cat-svg-holder.state-flip .cat-body-group {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: catFlip 0.85s ease-in-out 1;
+}
+
+.cat-svg-holder.state-beam .cat-body-group {
+  animation: catBeam 0.14s ease-in-out 8;
+}
+
+@keyframes catKnead {
+  0%, 100% { transform: scaleY(1) translateY(0); }
+  50% { transform: scaleY(0.92) scaleX(1.06) translateY(6px); }
+}
+
+@keyframes catRoll {
+  0% { transform: translateX(0) rotate(0deg); }
+  30% { transform: translateX(26px) rotate(130deg); }
+  65% { transform: translateX(-16px) rotate(280deg); }
+  100% { transform: translateX(0) rotate(360deg); }
+}
+
+@keyframes catFlip {
+  0% { transform: translateY(0) rotate(0deg); }
+  45% { transform: translateY(-48px) rotate(180deg); }
+  100% { transform: translateY(0) rotate(360deg); }
+}
+
+@keyframes catBeam {
+  0%, 100% { transform: translate(0, 0); filter: drop-shadow(0 0 0 rgba(255, 224, 102, 0)); }
+  50% { transform: translate(2px, -3px); filter: drop-shadow(0 0 12px rgba(255, 209, 84, 0.9)); }
+}
+
 /* 모션 최소화 */
 @media (prefers-reduced-motion: reduce) {
   *,

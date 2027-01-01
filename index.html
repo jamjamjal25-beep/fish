@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
   <div class="app-shell">
@@ -156,6 +156,11 @@
           </button>
         </div>
 
+        <!-- 직접 끌어당겨 노는 장난감 -->
+        <div id="toy-item" class="toy-item" role="button" aria-label="장난감을 끌어 쿠키와 놀아주기" tabindex="0" hidden>
+          🪶
+        </div>
+
         <!-- 직접 조작 안내 배너 -->
         <div id="interaction-banner" class="interaction-banner" hidden>
           <span id="interaction-text">츄르를 끌어 쿠키 입에 가져다 대세요!</span>
@@ -165,7 +170,7 @@
         <div class="rug" aria-hidden="true"></div>
       </section>
 
-      <!-- 장소별 특별 활동 버튼 -->
+      <!-- 장소별 특별 활동 버튼 (주방에선 요리 레시피 선택 가능!) -->
       <div class="place-actions" id="place-actions" aria-label="장소 활동">
         <!-- JS가 장소에 맞는 버튼 렌더링 -->
       </div>
@@ -188,6 +193,24 @@
         <span class="acc-bar-label">꾸미기</span>
         <div class="pose-scroll" id="acc-buttons">
           <!-- JS가 레벨 잠금 상태와 함께 렌더링 -->
+        </div>
+      </section>
+
+      <!-- 기술 바 (레벨업으로 해금!) -->
+      <section class="acc-bar" aria-label="쿠키 기술">
+        <span class="acc-bar-label">기술</span>
+        <div class="pose-scroll" id="skill-buttons">
+          <!-- JS가 레벨 잠금 상태와 함께 렌더링 -->
+        </div>
+      </section>
+
+      <!-- 장난감 끌어당겨 놀기 바 -->
+      <section class="acc-bar" aria-label="장난감 선택">
+        <span class="acc-bar-label">장난감</span>
+        <div class="pose-scroll" id="toy-buttons">
+          <button type="button" class="toy-chip" data-toy="feather">🪶 깃털</button>
+          <button type="button" class="toy-chip" data-toy="yarn">🧶 실뭉치</button>
+          <button type="button" class="toy-chip" data-toy="mouse">🐭 쥐돌이</button>
         </div>
       </section>
 
@@ -280,6 +303,6 @@
   <!-- 토스트 알림 -->
   <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

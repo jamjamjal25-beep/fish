@@ -111,6 +111,29 @@
     lastLog: '쿠키가 거실 한가운데를 차지했습니다.',
   };
 
+  const RECIPES = [
+    { id: 'porridge', name: '참치죽', raw: '🐟', dishEmoji: '🥣', full: 32, mood: 16, derp: 5, quote: '부드럽고 따뜻하다... 합격.' },
+    { id: 'salmon', name: '연어 스테이크', raw: '🐠', dishEmoji: '🍽️', full: 36, mood: 22, derp: 6, quote: '오! 미슐랭 3스타 연어다!' },
+    { id: 'chicken', name: '닭가슴살 볼', raw: '🍗', dishEmoji: '🧆', full: 28, mood: 18, derp: 5, quote: '득근 쿠키 완성이다옹.' },
+    { id: 'shrimp', name: '새우 볶음밥', raw: '🦐', dishEmoji: '🍤', full: 34, mood: 24, derp: 8, quote: '새우 탱글탱글 미쳤다!' },
+    { id: 'mackerel', name: '고등어 구이', raw: '🐟', dishEmoji: '🔥', full: 35, mood: 20, derp: 7, quote: '집 나간 입맛도 돌아왔다.' },
+    { id: 'catnip', name: '캣닙 수프', raw: '🌿', dishEmoji: '🍵', full: 20, mood: 35, derp: 18, quote: '어... 천장이 빙글빙글 도는 것 같아...' },
+  ];
+
+  const SKILLS = [
+    { id: 'knead', label: '꾹꾹이', reqLevel: 1, pose: 'sit', anim: 'state-knead', sfx: 'purr', fx: ['🐾', '💗', '✨'], quote: '야무지게 꾹꾹꾹... 여기가 명당.' },
+    { id: 'roll', label: '앞구르기', reqLevel: 2, pose: 'loaf', anim: 'state-roll', sfx: 'play', fx: ['🌀', '💨', '✨'], quote: '데굴데굴! 앗 좀 어지러운데?' },
+    { id: 'highfive', label: '하이파이브', reqLevel: 3, pose: 'swat', anim: 'state-swat', sfx: 'nudge', fx: ['✋', '✨', '💥'], quote: '짝! 간식 하나 값이다!' },
+    { id: 'flip', label: '공중제비', reqLevel: 4, pose: 'jump', anim: 'state-flip', sfx: 'levelup', fx: ['⭐', '✨', '🎉'], quote: '이 몸의 완벽한 백플립을 봐라!' },
+    { id: 'beam', label: '우주냥이빔', reqLevel: 5, pose: 'sit', anim: 'state-beam', sfx: 'levelup', fx: ['⚡', '🌟', '🍪', '✨'], quote: '우주 최강 쿠키 빔 발사아아!!' },
+  ];
+
+  const TOYS = {
+    feather: { name: '깃털', emoji: '🪶', fx: ['🪶', '✨', '💨'] },
+    yarn: { name: '실뭉치', emoji: '🧶', fx: ['🧶', '✨', '🐾'] },
+    mouse: { name: '쥐돌이', emoji: '🐭', fx: ['🐭', '💨', '⚡'] },
+  };
+
   let state = loadState();
   let audioCtx = null;
   let animTimer = null;
@@ -121,6 +144,9 @@
   let churuBites = 0;
   let lastChuruBiteAt = 0;
   let churuDragging = false;
+  let toyDragging = false;
+  let activeToyId = 'feather';
+  let activeRecipe = RECIPES[0];
   let petRubCount = 0;
   let lastPetMoveAt = 0;
   let lastPetPos = null;
@@ -147,6 +173,9 @@
     catStageSvg: document.getElementById('cat-stage-svg'),
     poseButtons: document.getElementById('pose-buttons'),
     accButtons: document.getElementById('acc-buttons'),
+    skillButtons: document.getElementById('skill-buttons'),
+    toyButtons: document.getElementById('toy-buttons'),
+    toyItem: document.getElementById('toy-item'),
     speechBubble: document.getElementById('speech-bubble'),
     laserDot: document.getElementById('laser-dot'),
     fxLayer: document.getElementById('fx-layer'),
@@ -809,6 +838,36 @@
     });
   }
 
+  function renderSkillChips() {
+    el.skillButtons.innerHTML = '';
+    SKILLS.forEach((sk) => {
+      const unlocked = state.level >= sk.reqLevel;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `skill-chip${unlocked ? '' : ' locked'}`;
+      btn.dataset.skill = sk.id;
+      btn.textContent = unlocked ? sk.label : `🔒${sk.label} Lv.${sk.reqLevel}`;
+      btn.addEventListener('click', () => {
+        if (!unlocked) {
+          showToast(`Lv.${sk.reqLevel} 달성하면 [${sk.label}] 기술을 배워요!`);
+          sfx('ignore');
+          return;
+        }
+        clearMode();
+        state.mood = clamp(state.mood + 10, 0, 100);
+        state.derp = clamp(state.derp + 8, 0, 999);
+        gainExp(10);
+        sfx(sk.sfx);
+        spawnFX(sk.fx, 5);
+        setCatPose(sk.pose, { expr: 'happy', animClass: sk.anim, tempMs: 1100 });
+        say(sk.quote, `기술 발동! [${sk.label}]`);
+        renderStats();
+        saveState();
+      });
+      el.skillButtons.appendChild(btn);
+    });
+  }
+
   function setCatPose(pose, { expr = 'normal', animClass, tempMs = 0 } = {}) {
     const meta = POSE_META[pose] || POSE_META.sit;
     state.pose = pose;
@@ -848,12 +907,17 @@
       state.exp -= 100;
       state.level += 1;
       const unlockedAcc = ACCESSORIES.find((a) => a.reqLevel === state.level);
+      const unlockedSkill = SKILLS.find((s) => s.reqLevel === state.level);
       sfx('levelup');
       spawnFX(['✨', '👑', '🎉', '🍪'], 6);
       renderAccChips();
+      renderSkillChips();
       setCatPose(state.pose, { expr: 'happy', animClass: 'state-happy', tempMs: 1100 });
-      const msg = unlockedAcc
-        ? `레벨 업! Lv.${state.level} — [${unlockedAcc.label}] 해금! 꾸미기에서 직접 씌워보세요!`
+      const parts = [];
+      if (unlockedAcc) parts.push(`악세서리 [${unlockedAcc.label}]`);
+      if (unlockedSkill) parts.push(`기술 [${unlockedSkill.label}]`);
+      const msg = parts.length
+        ? `레벨 업! Lv.${state.level} — ${parts.join(' · ')} 해금!`
         : `레벨 업! Lv.${state.level}`;
       showToast(msg);
       say('오호... 내 야르함이 한 단계 진화했다!', msg);
@@ -888,11 +952,13 @@
   function clearMode() {
     activeMode = null;
     churuDragging = false;
+    toyDragging = false;
     laserDragging = false;
     lastPetPos = null;
     el.roomStage.classList.remove('interactive-active');
     el.interactionBanner.hidden = true;
     el.churuStick.hidden = true;
+    el.toyItem.hidden = true;
     el.cupHit.hidden = true;
     el.cookBoard.hidden = true;
     el.cookPotUi.hidden = true;
@@ -925,6 +991,7 @@
       });
       renderPlaceActions();
       renderAccChips();
+      renderSkillChips();
       renderShelfItem();
       setCatPose(state.pose || 'sit');
       renderStats();
@@ -1241,12 +1308,17 @@
 
       el.placeActions.append(sofaBtn, towerBtn);
     } else if (place === 'kitchen') {
-      const cookBtn = document.createElement('button');
-      cookBtn.type = 'button';
-      cookBtn.className = 'place-action-btn';
-      cookBtn.textContent = '🔪 쿠키 요리하기 (직접 썰고 끓이기)';
-      cookBtn.addEventListener('click', startCookMode);
-      el.placeActions.appendChild(cookBtn);
+      const scroll = document.createElement('div');
+      scroll.className = 'recipe-scroll';
+      RECIPES.forEach((recipe) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'recipe-btn';
+        btn.textContent = `${recipe.dishEmoji} ${recipe.name}`;
+        btn.addEventListener('click', () => startCookMode(recipe));
+        scroll.appendChild(btn);
+      });
+      el.placeActions.appendChild(scroll);
     } else {
       const walkBtn = document.createElement('button');
       walkBtn.type = 'button';
@@ -1312,18 +1384,19 @@
   // --- 주방 직접 요리: 칼로 썰기 -> 냄비 저어 끓이기 -> 완성! ---
   const RAW_FOODS = ['🐟', '🥕', '🥩', '🦐'];
 
-  function startCookMode() {
+  function startCookMode(recipe = RECIPES[0]) {
+    activeRecipe = recipe;
     cookStep = 1;
     chopCount = 0;
     boilCount = 0;
-    enterMode('cook', '칼(🔪)을 눌러 재료를 4번 썰어주세요! (0/4)');
+    enterMode('cook', `[${recipe.name}] 재료(${recipe.raw})를 칼로 4번 썰어요! (0/4)`);
     el.cookBoard.hidden = false;
     el.cookPotUi.hidden = true;
-    el.boardFood.textContent = RAW_FOODS[Math.floor(Math.random() * RAW_FOODS.length)];
+    el.boardFood.textContent = recipe.raw;
     el.boardFood.classList.remove('chopped');
     el.boardSlices.innerHTML = '';
     setCatPose('sit', { expr: 'play' });
-    say('오!! 도마 꺼냈다! 잘 썰어봐!', '도마 위 칼을 터치해서 재료를 직접 썰어주세요!');
+    say(`오!! [${recipe.name}] 해주는 거야?!`, `도마 위 칼을 눌러 ${recipe.name} 재료를 직접 썰어주세요!`);
   }
 
   el.cookKnife.addEventListener('click', (e) => {
@@ -1355,7 +1428,7 @@
         if (activeMode !== 'cook') return;
         el.cookBoard.hidden = true;
         el.cookPotUi.hidden = false;
-        el.interactionText.textContent = '냄비(🍲)를 4번 저어 보글보글 끓이세요! (0/4)';
+        el.interactionText.textContent = `냄비(🍲)를 4번 저어 [${activeRecipe.name}] 완성! (0/4)`;
       }, 480);
     }
   });
@@ -1374,23 +1447,83 @@
 
     if (boilCount < 4) {
       el.interactionText.textContent = `보글보글! 계속 휘저어 주세요! (${boilCount}/4)`;
-      say('냄새 미쳤다... 빨리 익혀줘!', `보글보글 끓이는 중 (${boilCount}/4)`);
+      say('냄새 미쳤다... 빨리 익혀줘!', `[${activeRecipe.name}] 끓이는 중 (${boilCount}/4)`);
     } else {
-      const dish = KITCHEN_DISHES[Math.floor(Math.random() * KITCHEN_DISHES.length)];
+      const r = activeRecipe;
       cookStep = 0;
-      state.full = clamp(state.full + 32, 0, 100);
-      state.mood = clamp(state.mood + 20, 0, 100);
-      state.derp = clamp(state.derp + 6, 0, 999);
+      state.full = clamp(state.full + r.full, 0, 100);
+      state.mood = clamp(state.mood + r.mood, 0, 100);
+      state.derp = clamp(state.derp + r.derp, 0, 999);
       gainExp(32);
       sfx('eat');
-      spawnFX(['🍽️', '💗', '😋', '✨'], 5, 52, 54);
+      spawnFX([r.dishEmoji, '💗', '😋', '✨'], 5, 52, 54);
       setCatPose('sit', { expr: 'eat', animClass: 'state-eat', tempMs: 1200 });
-      say(`직접 끓인 [${dish}] 미쳤다... 맛있어!`, `[${dish}] 완성! 쿠키가 맛있게 먹었습니다.`);
-      showToast(`🍲 [${dish}] 요리 성공! 배부름 +32`);
+      say(r.quote, `[${r.name}] 완성! 배부름 +${r.full}, 기분 +${r.mood}`);
+      showToast(`${r.dishEmoji} [${r.name}] 완성! 쿠키가 맛있게 먹었어요!`);
       clearMode();
       renderStats();
       saveState();
     }
+  });
+
+  // --- 직접 끌어당겨 노는 장난감 (깃털 / 실뭉치 / 쥐돌이) ---
+  function startToyMode(toyId) {
+    const toy = TOYS[toyId] || TOYS.feather;
+    activeToyId = toyId;
+    enterMode('toy', `[${toy.name}]을(를) 손가락으로 끌어 흔들어주세요!`);
+    el.toyItem.textContent = toy.emoji;
+    el.toyItem.hidden = false;
+    el.toyItem.style.left = '68%';
+    el.toyItem.style.top = '54%';
+    setCatPose('jump', { expr: 'play', animClass: 'state-jump' });
+    say(`오!! [${toy.name}]이다!! 빨리 이리저리 흔들어줘!!`, `[${toy.name}]을(를) 직접 끌어서 쿠키를 유인해보세요!`);
+  }
+
+  function moveToy(clientX, clientY) {
+    const rect = el.roomStage.getBoundingClientRect();
+    const x = clamp(clientX - rect.left, 28, rect.width - 28);
+    const y = clamp(clientY - rect.top, 48, rect.height - 46);
+    el.toyItem.style.left = `${x}px`;
+    el.toyItem.style.top = `${y}px`;
+
+    // 쿠키가 장난감을 따라 좌우로 쫓아감!
+    const offset = clamp((x - rect.width * 0.5) * 0.55, -80, 80);
+    el.catButton.style.transform = `translateX(calc(-50% + ${offset}px))`;
+
+    const now = Date.now();
+    if (now - lastPetMoveAt > 360) {
+      lastPetMoveAt = now;
+      const toy = TOYS[activeToyId] || TOYS.feather;
+      state.mood = clamp(state.mood + 4, 0, 100);
+      state.full = clamp(state.full - 1, 10, 100);
+      state.derp = clamp(state.derp + 2, 0, 999);
+      gainExp(6);
+      sfx('play');
+      spawnFX(toy.fx, 2, (x / rect.width) * 100, (y / rect.height) * 100);
+      renderStats();
+      saveState();
+    }
+  }
+
+  el.toyItem.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    toyDragging = true;
+    el.toyItem.setPointerCapture(e.pointerId);
+    moveToy(e.clientX, e.clientY);
+  });
+
+  el.toyItem.addEventListener('pointermove', (e) => {
+    if (!toyDragging || activeMode !== 'toy') return;
+    moveToy(e.clientX, e.clientY);
+  });
+
+  el.toyItem.addEventListener('pointerup', () => { toyDragging = false; });
+  el.toyItem.addEventListener('pointercancel', () => { toyDragging = false; });
+
+  el.toyButtons.addEventListener('click', (e) => {
+    const chip = e.target.closest('.toy-chip');
+    if (!chip) return;
+    startToyMode(chip.dataset.toy);
   });
 
   function actWalk() {
