@@ -266,18 +266,22 @@
       `;
     } else if (acc === 'halo') {
       accMarkup = `
-        <g class="cat-crown" transform="translate(0, -48)">
-          <ellipse cx="0" cy="0" rx="20" ry="6" fill="none" stroke="#f2be42" stroke-width="4.5"/>
-          <ellipse cx="0" cy="0" rx="20" ry="6" fill="none" stroke="#fff5c0" stroke-width="1.5"/>
+        <g transform="translate(0, -54)">
+          <g class="cat-crown">
+            <ellipse cx="0" cy="0" rx="20" ry="6" fill="none" stroke="#f2be42" stroke-width="4.5"/>
+            <ellipse cx="0" cy="0" rx="20" ry="6" fill="none" stroke="#fff5c0" stroke-width="1.5"/>
+          </g>
         </g>
       `;
     } else if (acc === 'crown') {
       accMarkup = `
-        <g class="cat-crown" transform="translate(0, -44)">
-          <path d="M -18 10 L -13 -10 L 0 2 L 13 -10 L 18 10 Z" fill="#f7c948" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-          <circle cx="-13" cy="-11" r="2.6" fill="#ff7676"/>
-          <circle cx="0" cy="0" r="2.6" fill="#70b5ff"/>
-          <circle cx="13" cy="-11" r="2.6" fill="#ff7676"/>
+        <g transform="translate(0, -48)">
+          <g class="cat-crown">
+            <path d="M -18 10 L -13 -10 L 0 2 L 13 -10 L 18 10 Z" fill="#f7c948" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="-13" cy="-11" r="2.6" fill="#ff7676"/>
+            <circle cx="0" cy="0" r="2.6" fill="#70b5ff"/>
+            <circle cx="13" cy="-11" r="2.6" fill="#ff7676"/>
+          </g>
         </g>
       `;
     } else if (acc === 'ribbon') {
@@ -511,6 +515,52 @@
     osc.stop(now + duration + 0.02);
   }
 
+  function playSmack(delay = 0, pitch = 1) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+
+    // 1) 말랑한 입술 '쩝' 소리 (밴드패스 필터 노이즈 버스트)
+    const bufSize = Math.floor(ctx.sampleRate * 0.045);
+    const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufSize; i += 1) {
+      data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1100 * pitch, now);
+    filter.frequency.exponentialRampToValueAtTime(420 * pitch, now + 0.04);
+    filter.Q.value = 3.2;
+
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.001, now);
+    nGain.gain.linearRampToValueAtTime(0.16, now + 0.008);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(ctx.destination);
+    noise.start(now);
+
+    // 2) 귀여운 볼살 '챱/냠' 팝 톤
+    const osc = ctx.createOscillator();
+    const oGain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(340 * pitch, now + 0.005);
+    osc.frequency.exponentialRampToValueAtTime(135 * pitch, now + 0.065);
+    oGain.gain.setValueAtTime(0.001, now + 0.005);
+    oGain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+    oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    osc.connect(oGain);
+    oGain.connect(ctx.destination);
+    osc.start(now + 0.005);
+    osc.stop(now + 0.075);
+  }
+
   function sfx(kind) {
     if (!state.soundOn) return;
     switch (kind) {
@@ -523,8 +573,8 @@
         playTone(125, 105, 0.18, 'sine', 0.045, 0.14);
         break;
       case 'eat':
-        playTone(280, 190, 0.07, 'square', 0.03);
-        playTone(300, 210, 0.07, 'square', 0.03, 0.11);
+        playSmack(0, 1.0);
+        playSmack(0.12, 1.12);
         break;
       case 'play':
         playTone(520, 880, 0.1, 'sine', 0.05);
@@ -660,15 +710,12 @@
       state.exp -= 100;
       state.level += 1;
       const unlockedAcc = ACCESSORIES.find((a) => a.reqLevel === state.level);
-      if (unlockedAcc) {
-        state.accessory = unlockedAcc.id;
-      }
       sfx('levelup');
       spawnFX(['✨', '👑', '🎉', '🍪'], 6);
       renderAccChips();
       setCatPose(state.pose, { expr: 'happy', animClass: 'state-happy', tempMs: 1100 });
       const msg = unlockedAcc
-        ? `레벨 업! Lv.${state.level} — [${unlockedAcc.label}] 해금 & 장착!`
+        ? `레벨 업! Lv.${state.level} — [${unlockedAcc.label}] 해금! 꾸미기에서 직접 씌워보세요!`
         : `레벨 업! Lv.${state.level}`;
       showToast(msg);
       say('오호... 내 야르함이 한 단계 진화했다!', msg);
