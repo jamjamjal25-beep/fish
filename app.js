@@ -127,6 +127,8 @@
   let laserDragging = false;
   let cupNudges = 0;
   let cookStep = 0;
+  let chopCount = 0;
+  let boilCount = 0;
 
   const el = {
     selectScreen: document.getElementById('select-screen'),
@@ -152,6 +154,13 @@
     cupHit: document.getElementById('cup-hit'),
     btnCupEmoji: document.getElementById('btn-cup-emoji'),
     churuStick: document.getElementById('churu-stick'),
+    cookBoard: document.getElementById('cook-board'),
+    boardFood: document.getElementById('board-food'),
+    boardSlices: document.getElementById('board-slices'),
+    cookKnife: document.getElementById('cook-knife'),
+    cookPotUi: document.getElementById('cook-pot-ui'),
+    cookPotBtn: document.getElementById('cook-pot-btn'),
+    simmerLadle: document.getElementById('simmer-ladle'),
     interactionBanner: document.getElementById('interaction-banner'),
     interactionText: document.getElementById('interaction-text'),
     interactionDone: document.getElementById('interaction-done'),
@@ -533,50 +542,111 @@
     osc.stop(now + duration + 0.02);
   }
 
-  function playSmack(delay = 0, pitch = 1) {
+  // 실제 음식 씹는 소리: 인위적인 사인파 삐-뽀 음 없이, 필터링된 미세 노이즈와 입안 공명만 조합
+  function playRealChew(delay = 0, intensity = 1) {
     const ctx = ensureAudio();
     if (!ctx) return;
     const now = ctx.currentTime + delay;
+    const dur = 0.085 + Math.random() * 0.03;
+    const len = Math.floor(ctx.sampleRate * dur);
 
-    // 1) 말랑한 입술 '쩝' 소리 (밴드패스 필터 노이즈 버스트)
-    const bufSize = Math.floor(ctx.sampleRate * 0.045);
-    const buffer = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufSize; i += 1) {
-      data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+    // 1) 촉촉하고 자연스러운 씹는 질감 노이즈 버퍼 (알갱이감)
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i += 1) {
+      const t = i / len;
+      const env = Math.sin(t * Math.PI) ** 1.4;
+      const white = Math.random() * 2 - 1;
+      // 약한 저역 스무딩 + 간헐적 미세 클릭(실제 음식 질감)
+      const grain = Math.random() < 0.045 ? (Math.random() * 2 - 1) * 1.4 : white * 0.55;
+      last = last * 0.52 + grain * 0.48;
+      ch[i] = last * env;
     }
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
 
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(1100 * pitch, now);
-    filter.frequency.exponentialRampToValueAtTime(420 * pitch, now + 0.04);
-    filter.Q.value = 3.2;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
 
-    const nGain = ctx.createGain();
-    nGain.gain.setValueAtTime(0.001, now);
-    nGain.gain.linearRampToValueAtTime(0.16, now + 0.008);
-    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+    // 2) 부드러운 저음 입안 공명 (lowpass)
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(520 + Math.random() * 180, now);
+    lp.Q.value = 0.9;
 
-    noise.connect(filter);
-    filter.connect(nGain);
-    nGain.connect(ctx.destination);
-    noise.start(now);
+    const lpGain = ctx.createGain();
+    lpGain.gain.setValueAtTime(0.32 * intensity, now);
 
-    // 2) 귀여운 볼살 '챱/냠' 팝 톤
-    const osc = ctx.createOscillator();
-    const oGain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(340 * pitch, now + 0.005);
-    osc.frequency.exponentialRampToValueAtTime(135 * pitch, now + 0.065);
-    oGain.gain.setValueAtTime(0.001, now + 0.005);
-    oGain.gain.linearRampToValueAtTime(0.11, now + 0.015);
-    oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
-    osc.connect(oGain);
-    oGain.connect(ctx.destination);
-    osc.start(now + 0.005);
-    osc.stop(now + 0.075);
+    // 3) 살짝 선명한 앞니/입술 텍스처 (bandpass)
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1450 + Math.random() * 550, now);
+    bp.Q.value = 1.2;
+
+    const bpGain = ctx.createGain();
+    bpGain.gain.setValueAtTime(0.11 * intensity, now);
+
+    src.connect(lp);
+    lp.connect(lpGain);
+    lpGain.connect(ctx.destination);
+
+    src.connect(bp);
+    bp.connect(bpGain);
+    bpGain.connect(ctx.destination);
+
+    src.start(now);
+  }
+
+  // 실제 나무 도마에 칼이 닿는 '톡!' 소리
+  function playChop() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    const len = Math.floor(ctx.sampleRate * 0.055);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i += 1) {
+      ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.16));
+    }
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(480 + Math.random() * 140, now);
+    bp.Q.value = 1.8;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.38, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+
+    src.connect(bp);
+    bp.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(now);
+  }
+
+  // 냄비 보글보글 끓는 소리
+  function playBubble() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    for (let i = 0; i < 3; i += 1) {
+      const start = now + i * 0.09 + Math.random() * 0.03;
+      const base = 240 + Math.random() * 220;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(base, start);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.9, start + 0.055);
+      g.gain.setValueAtTime(0.001, start);
+      g.gain.linearRampToValueAtTime(0.045, start + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, start + 0.06);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.065);
+    }
   }
 
   function playPurr(duration = 0.72) {
@@ -629,16 +699,16 @@
         playPurr(0.75);
         break;
       case 'eat':
-        // 먹방 ASMR 느낌 쩝-쩝-챱-쩝!
-        playSmack(0, 1.0);
-        playSmack(0.11, 1.15);
-        playSmack(0.22, 0.94);
-        playSmack(0.34, 1.08);
+        // 자연스럽고 현실적인 아작/오물 씹기 리듬
+        playRealChew(0, 0.95);
+        playRealChew(0.14 + Math.random() * 0.04, 1.05);
+        playRealChew(0.31 + Math.random() * 0.05, 0.85);
+        break;
+      case 'chop':
+        playChop();
         break;
       case 'cook':
-        playTone(420, 620, 0.08, 'sine', 0.05, 0);
-        playTone(520, 740, 0.08, 'sine', 0.04, 0.1);
-        playTone(380, 560, 0.09, 'triangle', 0.045, 0.2);
+        playBubble();
         break;
       case 'walk':
         playTone(190, 110, 0.06, 'triangle', 0.05, 0);
@@ -824,6 +894,8 @@
     el.interactionBanner.hidden = true;
     el.churuStick.hidden = true;
     el.cupHit.hidden = true;
+    el.cookBoard.hidden = true;
+    el.cookPotUi.hidden = true;
     el.tableCup.classList.remove('ready-nudge', 'nudge-1', 'nudge-2');
     el.laserDot.classList.remove('live');
     el.catButton.style.transform = 'translateX(-50%)';
@@ -1172,9 +1244,8 @@
       const cookBtn = document.createElement('button');
       cookBtn.type = 'button';
       cookBtn.className = 'place-action-btn';
-      const labels = ['🔪 재료 썰기 (1/3)', '🍲 보글보글 끓이기 (2/3)', '🍽️ 완성! 먹이기 (3/3)'];
-      cookBtn.textContent = labels[cookStep] || '🍳 쿠키 요리하기';
-      cookBtn.addEventListener('click', actCook);
+      cookBtn.textContent = '🔪 쿠키 요리하기 (직접 썰고 끓이기)';
+      cookBtn.addEventListener('click', startCookMode);
       el.placeActions.appendChild(cookBtn);
     } else {
       const walkBtn = document.createElement('button');
@@ -1201,7 +1272,7 @@
     if (place === 'living') {
       say('역시 집이 최고야. 소파랑 캣타워 다 내 거.', '거실로 이동했습니다.');
     } else if (place === 'kitchen') {
-      say('오... 주방이다! 맛있는 거 만들어줘!', '주방으로 이동했습니다. 쿠키 요리를 해보세요!');
+      say('오... 주방이다! 직접 썰어서 맛있게 끓여줘!', '주방으로 이동했습니다. 쿠키 요리를 시작해 보세요!');
     } else {
       say('바람 냄새 좋다!! 산책 가자!', '밖으로 나왔습니다. 함께 걸어보세요!');
     }
@@ -1238,35 +1309,89 @@
     saveState();
   }
 
-  function actCook() {
-    if (cookStep === 0) {
-      cookStep = 1;
-      sfx('nudge');
-      spawnFX(['🥕', '🐟', '✨'], 3, 74, 58);
-      say('오! 도마 소리 들린다! 기대된다!', '재료를 챱챱 썰고 있습니다! (1/3)');
-    } else if (cookStep === 1) {
-      cookStep = 2;
-      sfx('cook');
-      spawnFX(['♨️', '🫧', '✨'], 4, 74, 52);
-      setCatPose('sit', { expr: 'play', animClass: 'state-happy', tempMs: 650 });
-      say('냄새 미쳤다... 빨리 줘라!!', '보글보글 맛있는 냄새가 퍼집니다! (2/3)');
+  // --- 주방 직접 요리: 칼로 썰기 -> 냄비 저어 끓이기 -> 완성! ---
+  const RAW_FOODS = ['🐟', '🥕', '🥩', '🦐'];
+
+  function startCookMode() {
+    cookStep = 1;
+    chopCount = 0;
+    boilCount = 0;
+    enterMode('cook', '칼(🔪)을 눌러 재료를 4번 썰어주세요! (0/4)');
+    el.cookBoard.hidden = false;
+    el.cookPotUi.hidden = true;
+    el.boardFood.textContent = RAW_FOODS[Math.floor(Math.random() * RAW_FOODS.length)];
+    el.boardFood.classList.remove('chopped');
+    el.boardSlices.innerHTML = '';
+    setCatPose('sit', { expr: 'play' });
+    say('오!! 도마 꺼냈다! 잘 썰어봐!', '도마 위 칼을 터치해서 재료를 직접 썰어주세요!');
+  }
+
+  el.cookKnife.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (activeMode !== 'cook' || cookStep !== 1) return;
+    chopCount += 1;
+    sfx('chop');
+
+    el.cookKnife.classList.remove('swing');
+    void el.cookKnife.offsetWidth;
+    el.cookKnife.classList.add('swing');
+
+    el.boardFood.classList.remove('chopped');
+    void el.boardFood.offsetWidth;
+    el.boardFood.classList.add('chopped');
+
+    const mark = document.createElement('span');
+    mark.className = 'slice-mark';
+    el.boardSlices.appendChild(mark);
+    spawnFX(['✨', '💨'], 2, 50, 74);
+
+    if (chopCount < 4) {
+      el.interactionText.textContent = `탁탁! 계속 썰어주세요! (${chopCount}/4)`;
     } else {
-      cookStep = 0;
+      cookStep = 2;
+      el.interactionText.textContent = '다 썰었다! 냄비에 넣어 끓여요!';
+      say('와 잘 썬다! 이제 냄비에 넣고 끓여줘!', '재료를 냄비로 옮기는 중...');
+      setTimeout(() => {
+        if (activeMode !== 'cook') return;
+        el.cookBoard.hidden = true;
+        el.cookPotUi.hidden = false;
+        el.interactionText.textContent = '냄비(🍲)를 4번 저어 보글보글 끓이세요! (0/4)';
+      }, 480);
+    }
+  });
+
+  el.cookPotBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (activeMode !== 'cook' || cookStep !== 2) return;
+    boilCount += 1;
+    sfx('cook');
+
+    el.simmerLadle.classList.remove('stir');
+    void el.simmerLadle.offsetWidth;
+    el.simmerLadle.classList.add('stir');
+
+    spawnFX(['♨️', '🫧', '✨'], 3, 50, 62);
+
+    if (boilCount < 4) {
+      el.interactionText.textContent = `보글보글! 계속 휘저어 주세요! (${boilCount}/4)`;
+      say('냄새 미쳤다... 빨리 익혀줘!', `보글보글 끓이는 중 (${boilCount}/4)`);
+    } else {
       const dish = KITCHEN_DISHES[Math.floor(Math.random() * KITCHEN_DISHES.length)];
-      state.full = clamp(state.full + 30, 0, 100);
-      state.mood = clamp(state.mood + 18, 0, 100);
+      cookStep = 0;
+      state.full = clamp(state.full + 32, 0, 100);
+      state.mood = clamp(state.mood + 20, 0, 100);
       state.derp = clamp(state.derp + 6, 0, 999);
-      gainExp(30);
+      gainExp(32);
       sfx('eat');
       spawnFX(['🍽️', '💗', '😋', '✨'], 5, 52, 54);
-      setCatPose('sit', { expr: 'eat', animClass: 'state-eat', tempMs: 1100 });
-      say(`이 [${dish}] 맛집이네!! 쩝쩝!`, `[${dish}] 완성! 쿠키가 폭풍 먹방했습니다!`);
-      showToast(`🍳 [${dish}] 요리 성공! 배부름 +30`);
+      setCatPose('sit', { expr: 'eat', animClass: 'state-eat', tempMs: 1200 });
+      say(`직접 끓인 [${dish}] 미쳤다... 맛있어!`, `[${dish}] 완성! 쿠키가 맛있게 먹었습니다.`);
+      showToast(`🍲 [${dish}] 요리 성공! 배부름 +32`);
+      clearMode();
+      renderStats();
+      saveState();
     }
-    renderPlaceActions();
-    renderStats();
-    saveState();
-  }
+  });
 
   function actWalk() {
     state.walkMeters = (state.walkMeters || 0) + 10;

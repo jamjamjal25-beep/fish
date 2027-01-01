@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
   <div class="app-shell">
@@ -136,6 +136,24 @@
         <!-- 직접 끌어다 먹이는 츄르 -->
         <div id="churu-stick" class="churu-stick" role="slider" aria-label="쿠키 입으로 츄르 끌어다 주기" tabindex="0" hidden>
           츄르
+        </div>
+
+        <!-- 직접 칼로 썰기 도마 -->
+        <div id="cook-board" class="cook-board" hidden>
+          <div class="board-surface">
+            <div class="board-food" id="board-food">🐟</div>
+            <div class="board-slices" id="board-slices" aria-hidden="true"></div>
+          </div>
+          <button id="cook-knife" class="cook-knife" type="button" aria-label="칼로 재료 썰기">🔪</button>
+        </div>
+
+        <!-- 직접 저어 끓이는 냄비 -->
+        <div id="cook-pot-ui" class="cook-pot-ui" hidden>
+          <button id="cook-pot-btn" class="cook-pot-btn" type="button" aria-label="냄비 휘저어 끓이기">
+            <span class="simmer-fire" aria-hidden="true">🔥</span>
+            <span class="simmer-pot" aria-hidden="true">🍲</span>
+            <span class="simmer-ladle" id="simmer-ladle" aria-hidden="true">🥄</span>
+          </button>
         </div>
 
         <!-- 직접 조작 안내 배너 -->
@@ -262,6 +280,6 @@
   <!-- 토스트 알림 -->
   <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

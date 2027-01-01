@@ -1456,6 +1456,154 @@ dialog h1 {
   box-shadow: none;
 }
 
+/* 주방 직접 요리하기: 도마 & 칼 & 냄비 */
+.cook-board {
+  position: absolute;
+  left: 50%;
+  bottom: 42px;
+  transform: translateX(-50%);
+  width: 176px;
+  height: 82px;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cook-board[hidden],
+.cook-pot-ui[hidden] {
+  display: none;
+}
+
+.board-surface {
+  position: relative;
+  width: 158px;
+  height: 62px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #deb485 0%, #c89864 100%);
+  border: 3.5px solid #6b4726;
+  box-shadow: 0 6px 0 #8a5e34, 0 12px 22px rgba(60, 47, 37, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.board-food {
+  font-size: 2.3rem;
+  line-height: 1;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+  user-select: none;
+}
+
+.board-food.chopped {
+  transform: scale(0.88) rotate(-4deg);
+}
+
+.board-slices {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.slice-mark {
+  width: 3px;
+  height: 36px;
+  border-radius: 99px;
+  background: rgba(107, 71, 38, 0.55);
+  transform: rotate(10deg);
+}
+
+.cook-knife {
+  position: absolute;
+  right: -12px;
+  top: -22px;
+  width: 66px;
+  height: 66px;
+  border: none;
+  background: transparent;
+  font-size: 3rem;
+  line-height: 1;
+  cursor: pointer;
+  transform-origin: bottom right;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.24));
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cook-knife.swing {
+  animation: knifeChop 0.24s cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+
+@keyframes knifeChop {
+  0% { transform: rotate(22deg) translateY(-10px); }
+  45% { transform: rotate(-38deg) translate(-22px, 24px); }
+  100% { transform: rotate(0deg) translateY(0); }
+}
+
+.cook-pot-ui {
+  position: absolute;
+  left: 50%;
+  bottom: 42px;
+  transform: translateX(-50%);
+  z-index: 9;
+}
+
+.cook-pot-btn {
+  position: relative;
+  width: 126px;
+  height: 108px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.simmer-pot {
+  font-size: 4.4rem;
+  line-height: 1;
+  filter: drop-shadow(0 8px 10px rgba(60, 47, 37, 0.24));
+  transform: translateY(-6px);
+}
+
+.simmer-fire {
+  position: absolute;
+  bottom: 0;
+  font-size: 1.9rem;
+  animation: fireFlicker 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes fireFlicker {
+  0% { transform: scale(0.92) translateY(2px); opacity: 0.85; }
+  100% { transform: scale(1.08) translateY(-2px); opacity: 1; }
+}
+
+.simmer-ladle {
+  position: absolute;
+  top: -8px;
+  right: 8px;
+  font-size: 2.3rem;
+  transform-origin: bottom left;
+}
+
+.simmer-ladle.stir {
+  animation: ladleStir 0.36s ease-in-out;
+}
+
+@keyframes ladleStir {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  30% { transform: translate(-24px, 6px) rotate(-26deg); }
+  65% { transform: translate(8px, 10px) rotate(14deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
 /* 모션 최소화 */
 @media (prefers-reduced-motion: reduce) {
   *,
